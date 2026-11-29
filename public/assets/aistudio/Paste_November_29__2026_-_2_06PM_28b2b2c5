@@ -1,0 +1,2536 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CivicSICAF & EditaisPro • Gestão Institucional, Match e Dossiês de Captação</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <!-- JSZip CDN para geração real de pacotes .ZIP -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            civic: {
+              950: '#090d16',
+              900: '#0f172a',
+              800: '#1e3a8a',
+              700: '#1d4ed8',
+              600: '#2563eb',
+              100: '#dbeafe',
+              50: '#eff6ff',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #e2e8f0;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #64748b;
+    }
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #print-document-container, #print-document-container * {
+        visibility: visible;
+      }
+      #print-document-container {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: white !important;
+        color: black !important;
+        padding: 24px !important;
+        border: none !important;
+        box-shadow: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-civic-800 selection:text-white">
+
+  <!-- Toast Notification Container (Substitui alert/confirm) -->
+  <div id="toast-stack" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-md w-full px-4 sm:px-0 pointer-events-none"></div>
+
+  <!-- ======================================================================= -->
+  <!-- 1. TELA DE LOGIN SIMPLES E AUTENTICAÇÃO INSTITUCIONAL                   -->
+  <!-- ======================================================================= -->
+  <div id="login-screen" class="min-h-screen bg-gradient-to-br from-civic-900 via-slate-900 to-civic-800 flex items-center justify-center p-4">
+    <div class="max-w-5xl w-full grid grid-cols-1 lg:grid-cols-12 bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-200/20">
+      
+      <!-- Painel Institucional Esquerdo -->
+      <div class="lg:col-span-5 bg-civic-900 text-white p-8 sm:p-10 flex flex-col justify-between relative overflow-hidden">
+        <div class="absolute -right-16 -top-16 w-56 h-56 rounded-full bg-civic-800/40 blur-2xl pointer-events-none"></div>
+        <div class="absolute -left-16 -bottom-16 w-56 h-56 rounded-full bg-emerald-600/20 blur-2xl pointer-events-none"></div>
+
+        <div class="relative z-10">
+          <div class="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 mb-6">
+            <i class="fa-solid fa-landmark text-emerald-400 text-sm"></i>
+            <span class="text-xs font-bold tracking-wider uppercase text-emerald-300">Governança & Fomento</span>
+          </div>
+
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">
+            CivicSICAF <span class="text-emerald-400">&</span> EditaisPro
+          </h1>
+          <p class="text-sm text-slate-300 mt-3 leading-relaxed">
+            Plataforma unificada de Cadastro Institucional (padrão SICAF / MROSC / Directa), Motor de Match de Editais e Exportador Automático de Dossiês e Prestação de Contas.
+          </p>
+        </div>
+
+        <div class="relative z-10 space-y-3 my-8">
+          <div class="flex items-start gap-3 text-xs text-slate-200">
+            <div class="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
+              <i class="fa-solid fa-shield-check"></i>
+            </div>
+            <div>
+              <strong class="text-white block">Repositório Documental & CNDs</strong>
+              Controle de vencimento de certidões (PGFN, SEMUT, FGTS, CNDT), Ata da Diretoria e Estatuto.
+            </div>
+          </div>
+          <div class="flex items-start gap-3 text-xs text-slate-200">
+            <div class="w-6 h-6 rounded-lg bg-blue-500/20 text-blue-300 flex items-center justify-center shrink-0 mt-0.5">
+              <i class="fa-solid fa-bullseye"></i>
+            </div>
+            <div>
+              <strong class="text-white block">Match Inteligente de Editais</strong>
+              Cruzamento automático com Lei Djalma Maranhão (LC 240/24), Transferegov MROSC, PNAB e Fundo Clima.
+            </div>
+          </div>
+          <div class="flex items-start gap-3 text-xs text-slate-200">
+            <div class="w-6 h-6 rounded-lg bg-amber-500/20 text-amber-300 flex items-center justify-center shrink-0 mt-0.5">
+              <i class="fa-solid fa-file-zipper"></i>
+            </div>
+            <div>
+              <strong class="text-white block">Exportador de Dossiê Completo (.ZIP)</strong>
+              Gera formulários, Termos de Compromisso, Planilha e Anexos A a Q do Manual CGM prontos.
+            </div>
+          </div>
+        </div>
+
+        <div class="relative z-10 pt-4 border-t border-white/10 text-[11px] text-slate-400 flex items-center justify-between">
+          <span>Base: LC 240/2024 • Lei 13.019/2014</span>
+          <span>Natal/RN • Brasil</span>
+        </div>
+      </div>
+
+      <!-- Formulário de Login / Criação de Conta Direito -->
+      <div class="lg:col-span-7 p-8 sm:p-10 flex flex-col justify-center bg-white">
+        <div class="flex items-center gap-2 border-b border-slate-200 pb-4 mb-6">
+          <button onclick="switchAuthMode('login')" id="auth-tab-login"
+            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-civic-800 text-white transition">
+            Acessar Conta Institucional
+          </button>
+          <button onclick="switchAuthMode('register')" id="auth-tab-register"
+            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
+            Cadastrar Nova Organização
+          </button>
+        </div>
+
+        <!-- Modo Login -->
+        <form id="login-form" onsubmit="handleLoginSubmit(event)" class="space-y-4">
+          <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 block">Acesso Rápido • Perfil Demonstrativo</span>
+              <p class="text-xs text-slate-700 mt-0.5">
+                <strong>Instituto Criativo Natalense (ICN)</strong> • CNPJ <span class="font-mono">12.345.678/0001-90</span>
+              </p>
+            </div>
+            <button type="button" onclick="quickDemoLogin()"
+              class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition shrink-0 flex items-center gap-2">
+              <i class="fa-solid fa-bolt"></i>
+              <span>Entrar com 1 Clique</span>
+            </button>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">CNPJ ou E-mail Institucional</label>
+            <div class="relative">
+              <i class="fa-solid fa-building-columns text-slate-400 absolute left-3.5 top-3 text-sm"></i>
+              <input type="text" id="login-identifier" value="12.345.678/0001-90" required
+                class="w-full pl-10 pr-4 py-2.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-civic-800 focus:border-civic-800 focus:outline-none font-mono" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Senha de Acesso (ou Chave GOV.BR / Directa)</label>
+            <div class="relative">
+              <i class="fa-solid fa-lock text-slate-400 absolute left-3.5 top-3 text-sm"></i>
+              <input type="password" id="login-password" value="••••••••••••" required
+                class="w-full pl-10 pr-4 py-2.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-civic-800 focus:border-civic-800 focus:outline-none" />
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between text-xs text-slate-600">
+            <label class="inline-flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" checked class="rounded text-civic-800 focus:ring-civic-800" />
+              <span>Manter sessão salva neste navegador</span>
+            </label>
+            <span class="text-civic-700 font-semibold">Sessão local segura</span>
+          </div>
+
+          <button type="submit"
+            class="w-full py-3 px-4 rounded-xl bg-civic-800 hover:bg-civic-900 text-white text-sm font-bold shadow-md transition flex items-center justify-center gap-2">
+            <span>Entrar no Painel CivicSICAF</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </form>
+
+        <!-- Modo Cadastro Rápido de Nova Organização -->
+        <form id="register-form" onsubmit="handleRegisterSubmit(event)" class="hidden space-y-3.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Razão Social da Organização / Proponente</label>
+            <input type="text" id="reg-razao" placeholder="Ex.: Associação Cultural e Ambiental Potiguar" required
+              class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-civic-800 focus:outline-none" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">CNPJ ou CPF</label>
+              <input type="text" id="reg-cnpj" placeholder="00.000.000/0001-00" required
+                class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-civic-800 focus:outline-none font-mono" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Município / UF</label>
+              <input type="text" id="reg-cidade" value="Natal/RN" required
+                class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-civic-800 focus:outline-none" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Nome do Representante Legal</label>
+              <input type="text" id="reg-rep" placeholder="Nome completo do dirigente" required
+                class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-civic-800 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">E-mail Institucional</label>
+              <input type="email" id="reg-email" placeholder="contato@organizacao.org.br" required
+                class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-civic-800 focus:outline-none" />
+            </div>
+          </div>
+          <button type="submit"
+            class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-md transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-plus-circle"></i>
+            <span>Criar Cadastro SICAF e Acessar Plataforma</span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- APLICAÇÃO PRINCIPAL (EXIBIDA APÓS AUTENTICAÇÃO)                          -->
+  <!-- ======================================================================= -->
+  <div id="app-shell" class="hidden min-h-screen flex flex-col lg:flex-row">
+
+    <!-- BARRA LATERAL FIXA (SIDEBAR) -->
+    <aside class="w-full lg:w-72 bg-civic-900 text-white flex flex-col justify-between shrink-0 lg:sticky lg:top-0 lg:h-screen z-30 border-b lg:border-b-0 lg:border-r border-slate-800">
+      <div>
+        <!-- Brand Header -->
+        <div class="p-5 border-b border-slate-800 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-civic-800 border border-civic-600/40 flex items-center justify-center shadow-inner">
+              <i class="fa-solid fa-landmark text-emerald-400 text-lg"></i>
+            </div>
+            <div>
+              <div class="font-extrabold text-base tracking-tight leading-none">CivicSICAF</div>
+              <div class="text-[11px] font-semibold text-emerald-400 mt-1">& EditaisPro v2.6</div>
+            </div>
+          </div>
+          <!-- Menu mobile toggle -->
+          <button onclick="toggleMobileNav()" class="lg:hidden p-2 rounded-xl bg-slate-800 text-slate-200 hover:text-white">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+        </div>
+
+        <!-- Cartão Resumo da Organização Logada -->
+        <div class="p-4 mx-3 mt-4 rounded-2xl bg-slate-800/80 border border-slate-700/80">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              Cadastro Ativo
+            </span>
+            <span id="sidebar-sicaf-pct" class="text-[11px] font-mono font-bold text-white bg-civic-800 px-2 py-0.5 rounded-md">0%</span>
+          </div>
+          <div id="sidebar-org-name" class="text-xs font-bold text-white truncate">Instituto Criativo Natalense</div>
+          <div id="sidebar-org-cnpj" class="text-[11px] font-mono text-slate-400 mt-0.5">12.345.678/0001-90</div>
+        </div>
+
+        <!-- Navegação Principal -->
+        <nav id="sidebar-nav" class="hidden lg:flex flex-col gap-1.5 p-3 mt-2">
+          <button onclick="navigateTo('dashboard')" id="nav-dashboard"
+            class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold bg-civic-800 text-white shadow-sm transition">
+            <span class="flex items-center gap-3">
+              <i class="fa-solid fa-chart-pie w-4 text-center text-emerald-400"></i>
+              <span>Dashboard Executivo</span>
+            </span>
+          </button>
+
+          <button onclick="navigateTo('sicaf')" id="nav-sicaf"
+            class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition">
+            <span class="flex items-center gap-3">
+              <i class="fa-solid fa-folder-open w-4 text-center text-blue-400"></i>
+              <span>Cadastro SICAF & Docs</span>
+            </span>
+            <span id="nav-badge-sicaf" class="px-2 py-0.5 text-[10px] font-mono rounded-full bg-slate-800 text-slate-300">0/11</span>
+          </button>
+
+          <button onclick="navigateTo('match')" id="nav-match"
+            class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition">
+            <span class="flex items-center gap-3">
+              <i class="fa-solid fa-bullseye w-4 text-center text-emerald-400"></i>
+              <span>Match de Editais</span>
+            </span>
+            <span id="nav-badge-match" class="px-2 py-0.5 text-[10px] font-mono rounded-full bg-emerald-500/20 text-emerald-300">0</span>
+          </button>
+
+          <button onclick="navigateTo('exporter')" id="nav-exporter"
+            class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition">
+            <span class="flex items-center gap-3">
+              <i class="fa-solid fa-file-zipper w-4 text-center text-amber-400"></i>
+              <span>Enquadrador & Exportador</span>
+            </span>
+            <span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-amber-500/20 text-amber-300">.ZIP</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Rodapé da Sidebar: Exportação Rápida & Botão Sair -->
+      <div class="p-4 border-t border-slate-800 space-y-2.5">
+        <button onclick="exportCompleteDossierZip()"
+          class="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-md transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-download"></i>
+          <span>Baixar Dossiê Completo (.ZIP)</span>
+        </button>
+
+        <button onclick="logoutUser()"
+          class="w-full py-2 px-3 rounded-xl bg-slate-800 hover:bg-red-950/80 text-slate-300 hover:text-red-300 border border-slate-700 hover:border-red-800/60 text-xs font-semibold transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>Sair da Sessão</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ÁREA DE CONTEÚDO PRINCIPAL -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Barra Superior Contextual -->
+      <header class="bg-white border-b border-slate-200 px-5 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-4 sticky top-0 z-20">
+        <div>
+          <div class="flex items-center gap-2 text-xs text-slate-500">
+            <span>CivicSICAF & EditaisPro</span>
+            <i class="fa-solid fa-chevron-right text-[9px]"></i>
+            <span id="topbar-breadcrumb" class="font-bold text-civic-800">Dashboard Executivo</span>
+          </div>
+          <h2 id="topbar-title" class="text-lg sm:text-xl font-extrabold text-slate-900 mt-0.5">Visão Geral de Prontidão & Captação</h2>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+            <i class="fa-solid fa-clock text-amber-600"></i>
+            <span>Prazo Djalma Maranhão: <strong>21/12/2026</strong></span>
+          </div>
+          <button onclick="resetDemoState()" title="Restaurar dados iniciais de exemplo"
+            class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition flex items-center gap-1.5">
+            <i class="fa-solid fa-rotate-left"></i>
+            <span class="hidden md:inline">Restaurar Demo</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- CONTAINER DINÂMICO DAS 4 VIEWS -->
+      <main class="flex-1 p-5 sm:p-8 max-w-7xl w-full mx-auto space-y-6">
+
+        <!-- ================================================================= -->
+        <!-- VIEW 1: DASHBOARD EXECUTIVO                                       -->
+        <!-- ================================================================= -->
+        <section id="view-dashboard" class="space-y-6">
+          <!-- 4 Cards de KPI em Tempo Real -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <!-- KPI 1: Índice SICAF -->
+            <div onclick="navigateTo('sicaf')" class="cursor-pointer bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:border-civic-600 transition">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Prontidão SICAF</span>
+                <div class="w-9 h-9 rounded-xl bg-civic-50 text-civic-800 flex items-center justify-center">
+                  <i class="fa-solid fa-shield-halved"></i>
+                </div>
+              </div>
+              <div class="flex items-baseline gap-2">
+                <span id="kpi-sicaf-pct" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0%</span>
+                <span id="kpi-sicaf-detail" class="text-xs font-semibold text-emerald-600">0/11 docs válidos</span>
+              </div>
+              <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mt-3">
+                <div id="kpi-sicaf-bar" class="h-full bg-civic-800 rounded-full transition-all duration-300" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <!-- KPI 2: Editais Alto Match -->
+            <div onclick="navigateTo('match')" class="cursor-pointer bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:border-emerald-600 transition">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Editais Alto Match (≥80%)</span>
+                <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                  <i class="fa-solid fa-bullseye"></i>
+                </div>
+              </div>
+              <div class="flex items-baseline gap-2">
+                <span id="kpi-match-count" class="text-2xl sm:text-3xl font-extrabold text-emerald-600">0</span>
+                <span class="text-xs font-semibold text-slate-500">oportunidades aptas</span>
+              </div>
+              <p id="kpi-match-top" class="text-xs text-slate-600 mt-2.5 truncate">Melhor aderência: Programa Djalma Maranhão</p>
+            </div>
+
+            <!-- KPI 3: Capacidade de Captação -->
+            <div onclick="navigateTo('exporter')" class="cursor-pointer bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:border-civic-600 transition">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Teto de Captação Ativo</span>
+                <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center">
+                  <i class="fa-solid fa-sack-dollar"></i>
+                </div>
+              </div>
+              <div class="flex items-baseline gap-2">
+                <span id="kpi-cap-teto" class="text-xl sm:text-2xl font-extrabold font-mono text-slate-900">R$ 195.613,20</span>
+              </div>
+              <p id="kpi-cap-sub" class="text-xs text-slate-600 mt-2.5">Projeto enquadrado: <strong>R$ 192.000,00</strong></p>
+            </div>
+
+            <!-- KPI 4: Alertas de CNDs e Prazos -->
+            <div onclick="navigateTo('sicaf')" class="cursor-pointer bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:border-amber-500 transition">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Alertas CNDs & Prazos</span>
+                <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                  <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+              </div>
+              <div class="flex items-baseline gap-2">
+                <span id="kpi-alerts-count" class="text-2xl sm:text-3xl font-extrabold text-amber-600">0</span>
+                <span class="text-xs font-semibold text-amber-700">pendências / atenção</span>
+              </div>
+              <p id="kpi-alerts-msg" class="text-xs text-slate-600 mt-2.5 truncate">Verifique vencimentos e assinaturas</p>
+            </div>
+          </div>
+
+          <!-- Painel Central: Status das Certidões (CNDs) + Atalhos Rápidos -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Status Visual das 5 Certidões Fiscais e Trabalhistas -->
+            <div class="lg:col-span-7 bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+              <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div>
+                  <h3 class="text-base font-bold text-slate-900">Monitoramento de Regularidade Fiscal & Trabalhista (CNDs)</h3>
+                  <p class="text-xs text-slate-500">Requisito eliminatório na LC nº 240/2024 (SEMUT Natal) e Lei nº 13.019/2014 (MROSC)</p>
+                </div>
+                <button onclick="navigateTo('sicaf'); switchSicafTab('fiscal')" class="text-xs font-bold text-civic-700 hover:underline">
+                  Gerenciar CNDs →
+                </button>
+              </div>
+
+              <div id="dashboard-cnd-list" class="space-y-2.5">
+                <!-- Populado via JS -->
+              </div>
+            </div>
+
+            <!-- Fluxo Guiado & Atalhos Estratégicos -->
+            <div class="lg:col-span-5 bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between space-y-4">
+              <div>
+                <h3 class="text-base font-bold text-slate-900">Fluxo Operacional de Captação</h3>
+                <p class="text-xs text-slate-500 mt-0.5">Siga as 3 etapas para gerar o dossiê completo de submissão e prestação de contas:</p>
+
+                <div class="space-y-3 mt-4">
+                  <div onclick="navigateTo('sicaf')" class="p-3.5 rounded-2xl border border-slate-200 hover:border-civic-700 hover:bg-civic-50/40 cursor-pointer transition flex items-start gap-3">
+                    <span class="w-7 h-7 rounded-lg bg-civic-800 text-white font-bold text-xs flex items-center justify-center shrink-0">1</span>
+                    <div>
+                      <div class="text-xs font-bold text-slate-900">Completar Cadastro SICAF da Organização</div>
+                      <p class="text-[11px] text-slate-600 mt-0.5">Atualize CNPJ, tempo de fundação, Ata da diretoria, CNDs e anexe os PDFs comprobatórios.</p>
+                    </div>
+                  </div>
+
+                  <div onclick="navigateTo('match')" class="p-3.5 rounded-2xl border border-slate-200 hover:border-emerald-600 hover:bg-emerald-50/40 cursor-pointer transition flex items-start gap-3">
+                    <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white font-bold text-xs flex items-center justify-center shrink-0">2</span>
+                    <div>
+                      <div class="text-xs font-bold text-slate-900">Avaliar Match & Selecionar Edital</div>
+                      <p class="text-[11px] text-slate-600 mt-0.5">Compare a aderência jurídica e fiscal entre Programa Djalma Maranhão, Transferegov MROSC e PNAB.</p>
+                    </div>
+                  </div>
+
+                  <div onclick="navigateTo('exporter')" class="p-3.5 rounded-2xl border border-slate-200 hover:border-amber-600 hover:bg-amber-50/40 cursor-pointer transition flex items-start gap-3">
+                    <span class="w-7 h-7 rounded-lg bg-amber-600 text-white font-bold text-xs flex items-center justify-center shrink-0">3</span>
+                    <div>
+                      <div class="text-xs font-bold text-slate-900">Enquadrar Projeto & Baixar Pacote (.ZIP)</div>
+                      <p class="text-[11px] text-slate-600 mt-0.5">Exporte proposta, planilha orçamentária, Termo de Compromisso, Ficha ISS e Anexos A a Q.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="bg-civic-900 text-white rounded-2xl p-4 flex items-center justify-between gap-3">
+                <div>
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Edital Selecionado</span>
+                  <div id="dashboard-active-edital" class="text-xs font-bold mt-0.5">Programa Municipal Djalma Maranhão 2026</div>
+                </div>
+                <button onclick="navigateTo('exporter')" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold shrink-0 transition">
+                  Abrir Dossiê
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- VIEW 2: CADASTRO DA ORGANIZAÇÃO & REPOSITÓRIO DOCUMENTAL (SICAF)  -->
+        <!-- ================================================================= -->
+        <section id="view-sicaf" class="hidden space-y-6">
+          <!-- Cabeçalho SICAF com Barra de Completude -->
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-civic-100 text-civic-800 uppercase">Padrão SICAF • MROSC • Portal Directa</span>
+                <h3 class="text-lg font-extrabold text-slate-900 mt-1">Cadastro Institucional & Repositório Documental da Organização</h3>
+                <p class="text-xs text-slate-500">Todos os dados e documentos anexados aqui alimentam automaticamente o Match de Editais e os Anexos.</p>
+              </div>
+              <div class="flex items-center gap-3 bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3">
+                <div>
+                  <div class="text-[11px] font-bold text-slate-500 uppercase">Nível de Habilitação</div>
+                  <div id="sicaf-header-score" class="text-xl font-extrabold text-civic-800">0% Pronta</div>
+                </div>
+                <button onclick="saveSicafData(true)" class="px-4 py-2.5 rounded-xl bg-civic-800 hover:bg-civic-900 text-white text-xs font-bold shadow-sm transition flex items-center gap-2">
+                  <i class="fa-solid fa-floppy-disk"></i>
+                  <span>Salvar Cadastro</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Sub-abas SICAF (Níveis I a IV) -->
+            <div class="flex flex-wrap gap-2 mt-6 pt-4 border-t border-slate-100">
+              <button onclick="switchSicafTab('credenciamento')" id="sicaf-tab-credenciamento"
+                class="sicaf-tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-civic-800 text-white transition">
+                I. Credenciamento & Identificação
+              </button>
+              <button onclick="switchSicafTab('dirigentes')" id="sicaf-tab-dirigentes"
+                class="sicaf-tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                II. Dirigentes & Não Impedimento
+              </button>
+              <button onclick="switchSicafTab('juridica')" id="sicaf-tab-juridica"
+                class="sicaf-tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                III. Habilitação Jurídica & Técnica (6 Docs)
+              </button>
+              <button onclick="switchSicafTab('fiscal')" id="sicaf-tab-fiscal"
+                class="sicaf-tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                IV. Regularidade Fiscal & CNDs (5 Certidões)
+              </button>
+            </div>
+          </div>
+
+          <!-- NÍVEL I: CREDENCIAMENTO E IDENTIFICAÇÃO -->
+          <div id="sicaf-panel-credenciamento" class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-5">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+              <h4 class="text-sm font-extrabold text-civic-900 uppercase tracking-wide">Nível I • Credenciamento, Domicílio Fiscal e Tempo de Constituição</h4>
+              <span id="org-age-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
+                Tempo de Constituição: Calculando...
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="md:col-span-2">
+                <label class="block text-xs font-bold text-slate-700 mb-1">Razão Social Oficial (conforme Cartão CNPJ)</label>
+                <input type="text" id="org-razao" oninput="handleSicafInput()"
+                  class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-civic-800 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Nome Fantasia / Sigla</label>
+                <input type="text" id="org-fantasia" oninput="handleSicafInput()"
+                  class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-civic-800 focus:outline-none" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">CNPJ (ou CPF para Proponente PF)</label>
+                <input type="text" id="org-cnpj" oninput="handleSicafInput()"
+                  class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-civic-800 focus:outline-none font-mono" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Data de Abertura / Fundação (CNPJ)</label>
+                <input type="date" id="org-fundacao" oninput="handleSicafInput()"
+                  class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-civic-800 focus:outline-none font-mono" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Natureza Jurídica / Perfil</label>
+                <select id="org-natureza" onchange="handleSicafInput()"
+                  class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-civic-800 focus:outline-none bg-white">
+                  <option value="OSC_ASSOCIACAO">Associação Privada / OSC sem Fins Lucrativos</option>
+                  <option value="FUNDACAO_PRIVADA">Fundação Privada Cultural / Ambiental</option>
+                  <option value="EMPRESA_CULTURAL">Sociedade Empresária / Ltda Cultural</option>
+                  <option value="MEI">Microempreendedor Individual (MEI Cultural)</option>
+                  <option value="PF">Pessoa Física (Artista / Produtor Cultural)</option>
+                </select>
+              </div>
+
+              <div class="md:col-span-2">
+                <label class="block text-xs font-bold text-slate-700 mb-1">CNAE Principal e Secundários (Natureza Cultural / Socioambiental)</label>
+                <input type="text" id="org-cnae" oninput="handleSicafInput()"
+                  class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-civic-800 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Inscrição Municipal (CIM / SEMUT)</label>
+                <input type="text" id="org-cim" oninput="handleSicafInput()"
+                  class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-civic-800 focus:outline-none font-mono" />
+              </div>
+
+              <div class="md:col-span-2">
+                <label class="block text-xs font-bold text-slate-700 mb-1">Endereço Completo da Sede (Logradouro, Bairro, CEP)</label>
+                <input type="text" id="org-endereco" oninput="handleSicafInput()"
+                  class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-civic-800 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Município / UF (Domicílio Fiscal)</label>
+                <input type="text" id="org-municipio" oninput="handleSicafInput()"
+                  class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-civic-800 focus:outline-none font-semibold" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">ID / Perfil Mapa Cultural de Natal</label>
+                <input type="text" id="org-mapacultural" oninput="handleSicafInput()"
+                  class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-civic-800 focus:outline-none font-mono" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Cadastro Transferegov.br / SALIC</label>
+                <input type="text" id="org-transferegov" oninput="handleSicafInput()"
+                  class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-civic-800 focus:outline-none font-mono" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Conta Bancária Exclusiva (Banco / Ag / CC)</label>
+                <input type="text" id="org-banco" oninput="handleSicafInput()"
+                  class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-civic-800 focus:outline-none font-mono" />
+              </div>
+            </div>
+          </div>
+
+          <!-- NÍVEL II: DIRIGENTES E DECLARAÇÃO DE NÃO IMPEDIMENTO -->
+          <div id="sicaf-panel-dirigentes" class="hidden bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-5">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+              <h4 class="text-sm font-extrabold text-civic-900 uppercase tracking-wide">Nível II • Representante Legal, Mandato da Diretoria & Conformidade Ética</h4>
+              <span id="mandato-status-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
+                Mandato Vigente
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Nome Completo do Representante Legal</label>
+                <input type="text" id="rep-nome" oninput="handleSicafInput()"
+                  class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-civic-800 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">CPF do Representante Legal</label>
+                <input type="text" id="rep-cpf" oninput="handleSicafInput()"
+                  class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-civic-800 focus:outline-none font-mono" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">RG / Órgão Expedidor / UF</label>
+                <input type="text" id="rep-rg" oninput="handleSicafInput()"
+                  class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-civic-800 focus:outline-none font-mono" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Cargo Estatutário / Função</label>
+                <input type="text" id="rep-cargo" oninput="handleSicafInput()"
+                  class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-civic-800 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Início do Mandato (Ata)</label>
+                <input type="date" id="rep-mandato-inicio" oninput="handleSicafInput()"
+                  class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-civic-800 focus:outline-none font-mono" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Término do Mandato (Vigência da Ata)</label>
+                <input type="date" id="rep-mandato-fim" oninput="handleSicafInput()"
+                  class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-civic-800 focus:outline-none font-mono" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Telefone / WhatsApp Institucional</label>
+                <input type="text" id="rep-telefone" oninput="handleSicafInput()"
+                  class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-civic-800 focus:outline-none font-mono" />
+              </div>
+              <div class="md:col-span-2">
+                <label class="block text-xs font-bold text-slate-700 mb-1">E-mail Oficial para Notificações e Diligências</label>
+                <input type="email" id="rep-email" oninput="handleSicafInput()"
+                  class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-civic-800 focus:outline-none" />
+              </div>
+
+              <div class="md:col-span-3">
+                <label class="block text-xs font-bold text-slate-700 mb-1">Currículo Cultural / Portfólio Resumido da Organização e Dirigente</label>
+                <textarea id="org-portfolio" rows="3" oninput="handleSicafInput()"
+                  class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-civic-800 focus:outline-none"></textarea>
+              </div>
+            </div>
+
+            <!-- Declaração de Não Impedimento (Art. 10 LC 240/2024 & MROSC) -->
+            <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 space-y-2.5">
+              <div class="text-xs font-extrabold text-amber-900 uppercase flex items-center gap-2">
+                <i class="fa-solid fa-gavel text-amber-600"></i>
+                <span>Declaração Automática de Não Impedimento (Art. 10 da LC nº 240/2024 & Lei nº 13.019/2014)</span>
+              </div>
+              <label class="flex items-start gap-3 cursor-pointer text-xs text-amber-950">
+                <input type="checkbox" id="rep-nao-impedimento" onchange="handleSicafInput()"
+                  class="mt-0.5 w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500" />
+                <span>
+                  Declaro sob as penas da lei que a organização e seus dirigentes <strong>NÃO</strong> integram a Comissão Normativa ou Comissão de Análise Técnica (CAT), não são servidores do quadro da SECULT/FUNCARTE, não possuem Termo de Parceria/Contrato de Gestão municipal vigente incompatível e não possuem vínculo societário ou de parentesco até 3º grau com eventual empresa incentivadora.
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <!-- NÍVEL III: HABILITAÇÃO JURÍDICA & QUALIFICAÇÃO TÉCNICA -->
+          <div id="sicaf-panel-juridica" class="hidden bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+              <div>
+                <h4 class="text-sm font-extrabold text-civic-900 uppercase tracking-wide">Nível III • Dossiê de Habilitação Jurídica & Qualificação Técnica</h4>
+                <p class="text-xs text-slate-500">Anexe os arquivos PDF reais (serão incluídos automaticamente no pacote .ZIP) ou gere declaração substitutiva.</p>
+              </div>
+            </div>
+            <div id="sicaf-docs-juridica-list" class="space-y-3">
+              <!-- Populado via JS -->
+            </div>
+          </div>
+
+          <!-- NÍVEL IV: REGULARIDADE FISCAL E TRABALHISTA (CNDs) -->
+          <div id="sicaf-panel-fiscal" class="hidden bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+              <div>
+                <h4 class="text-sm font-extrabold text-civic-900 uppercase tracking-wide">Nível IV • Regularidade Fiscal, Previdenciária e Trabalhista (CNDs)</h4>
+                <p class="text-xs text-slate-500">Informe a data de validade e o código de autenticidade de cada certidão para validação automática no Match.</p>
+              </div>
+            </div>
+            <div id="sicaf-docs-fiscal-list" class="space-y-3">
+              <!-- Populado via JS -->
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- VIEW 3: MOTOR DE MATCH ENTRE EDITAIS PUBLICADOS E CADASTRO SICAF  -->
+        <!-- ================================================================= -->
+        <section id="view-match" class="hidden space-y-6">
+          <!-- Barra de Filtros do Match -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 uppercase">Inteligência de Elegibilidade</span>
+                <h3 class="text-lg font-extrabold text-slate-900 mt-1">Match em Tempo Real: Editais Publicados × Cadastro SICAF</h3>
+                <p class="text-xs text-slate-500">O algoritmo cruza CNPJ, domicílio fiscal, tempo de existência, CNAE, Ata e CNDs com as exigências de cada edital.</p>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 w-full lg:w-auto lg:min-w-[540px]">
+                <select id="match-filter-esfera" onchange="renderMatchView()"
+                  class="px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-civic-800 focus:outline-none">
+                  <option value="TODAS">Esfera: Todas</option>
+                  <option value="Municipal">Municipal (Natal/RN)</option>
+                  <option value="Estadual">Estadual</option>
+                  <option value="Federal">Federal (Transferegov/MinC)</option>
+                  <option value="Privado/ESG">Privado / Fundos ESG</option>
+                </select>
+
+                <select id="match-filter-area" onchange="renderMatchView()"
+                  class="px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-civic-800 focus:outline-none">
+                  <option value="TODAS">Área: Todas</option>
+                  <option value="Cultural">Cultura & Economia Criativa</option>
+                  <option value="Socioambiental">Socioambiental & Clima</option>
+                  <option value="Educação/Formação">Educação & Formação Cidadã</option>
+                </select>
+
+                <select id="match-filter-score" onchange="renderMatchView()"
+                  class="px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-civic-800 focus:outline-none font-semibold text-civic-900">
+                  <option value="0">Faixa: Todos os Scores</option>
+                  <option value="80">Alto Match (≥ 80%)</option>
+                  <option value="60">Match Moderado (≥ 60%)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Lista Detalhada de Editais com Score de Match -->
+          <div id="match-cards-container" class="space-y-4">
+            <!-- Populado via JS -->
+          </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- VIEW 4: ENQUADRADOR & EXPORTADOR DO PROJETO (.ZIP / .MD / .CSV)   -->
+        <!-- ================================================================= -->
+        <section id="view-exporter" class="hidden space-y-6">
+          <!-- Banner do Edital Enquadrado + Validador Legal -->
+          <div id="exporter-edital-header" class="bg-civic-900 text-white rounded-2xl p-6 shadow-md border border-slate-800">
+            <!-- Populado via JS -->
+          </div>
+
+          <!-- Sub-abas do Enquadrador & Exportador -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="flex flex-wrap border-b border-slate-200 bg-slate-50 px-3 pt-2.5 gap-1.5">
+              <button onclick="switchExporterTab('projeto')" id="exp-tab-projeto"
+                class="exp-tab-btn px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl border-b-2 border-civic-800 text-civic-800 bg-white transition">
+                1. Dados do Projeto & Regras Legais
+              </button>
+              <button onclick="switchExporterTab('planilha')" id="exp-tab-planilha"
+                class="exp-tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-xl border-b-2 border-transparent text-slate-600 hover:text-civic-800 transition">
+                2. Planilha Físico-Financeira & Cotações
+              </button>
+              <button onclick="switchExporterTab('anexos')" id="exp-tab-anexos"
+                class="exp-tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-xl border-b-2 border-transparent text-slate-600 hover:text-civic-800 transition">
+                3. Formulários & Anexos Gerados (A a Q)
+              </button>
+              <button onclick="switchExporterTab('arvore')" id="exp-tab-arvore"
+                class="exp-tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-xl border-b-2 border-transparent text-slate-600 hover:text-civic-800 transition">
+                4. Árvore do Pacote & Exportação (.ZIP)
+              </button>
+            </div>
+
+            <!-- SUB-PAINEL 1: EDITOR DO PROJETO & VALIDADOR DE REGRAS -->
+            <div id="exp-panel-projeto" class="p-6 space-y-5">
+              <!-- Semáforo de Conformidade Legal -->
+              <div id="legal-rules-validator" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+                <!-- Populado via JS -->
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+                <div class="md:col-span-2">
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Título Oficial do Projeto (Vedado nome de patrocinador - Art. 10, VI)</label>
+                  <input type="text" id="proj-titulo" oninput="handleProjectInput()"
+                    class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-civic-800 focus:outline-none font-semibold" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Período de Execução (Exercício Vigente)</label>
+                  <input type="text" id="proj-periodo" oninput="handleProjectInput()"
+                    class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-civic-800 focus:outline-none" />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Local Principal de Realização (Município / Espaços)</label>
+                  <input type="text" id="proj-local" oninput="handleProjectInput()"
+                    class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-civic-800 focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Nº Processo / Protocolo PAE (Opcional)</label>
+                  <input type="text" id="proj-processo" oninput="handleProjectInput()"
+                    class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-civic-800 focus:outline-none font-mono" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Público Estimado & Reversão SECULT</label>
+                  <input type="text" id="proj-publico" oninput="handleProjectInput()"
+                    class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-civic-800 focus:outline-none" />
+                </div>
+
+                <div class="md:col-span-3">
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Objeto e Justificativa Técnica (Alinhada à legislação e impacto local)</label>
+                  <textarea id="proj-justificativa" rows="3" oninput="handleProjectInput()"
+                    class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-civic-800 focus:outline-none"></textarea>
+                </div>
+
+                <div class="md:col-span-3">
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Objetivos Específicos & Metas Quantificáveis (Para Anexo C e Plano de Trabalho)</label>
+                  <textarea id="proj-metas" rows="3" oninput="handleProjectInput()"
+                    class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-civic-800 focus:outline-none"></textarea>
+                </div>
+
+                <div class="md:col-span-3">
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Plano de Acessibilidade Física e Comunicacional (Libras, Audiodescrição, Rampas)</label>
+                  <textarea id="proj-acessibilidade" rows="2" oninput="handleProjectInput()"
+                    class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-civic-800 focus:outline-none"></textarea>
+                </div>
+              </div>
+            </div>
+
+            <!-- SUB-PAINEL 2: PLANILHA FÍSICO-FINANCEIRA INTERATIVA -->
+            <div id="exp-panel-planilha" class="hidden p-6 space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-civic-50 border border-civic-200 rounded-2xl p-4">
+                <div>
+                  <h4 class="text-sm font-extrabold text-civic-950">Orçamento Físico-Financeiro Enquadrado</h4>
+                  <p class="text-xs text-civic-800 mt-0.5">
+                    Itens com valor total <strong>≥ R$ 500,00</strong> recebem alerta automático de <strong>3 Cotações Obrigatórias</strong> (Item 13.1 do Manual CGM), exceto direção, ator, figurante, captação e elaboração.
+                  </p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <button onclick="addBudgetItem()" class="px-3.5 py-2 rounded-xl bg-civic-800 hover:bg-civic-900 text-white text-xs font-bold transition">
+                    + Adicionar Rubrica
+                  </button>
+                  <button onclick="downloadBudgetCsvFile()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                    Baixar Planilha (.CSV)
+                  </button>
+                </div>
+              </div>
+
+              <div class="overflow-x-auto border border-slate-200 rounded-2xl">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr class="bg-civic-900 text-white">
+                      <th class="p-3 font-bold">Categoria / Etapa</th>
+                      <th class="p-3 font-bold">Discriminação da Despesa (NF-e)</th>
+                      <th class="p-3 font-bold text-right">Solicitado / Incentivo (R$)</th>
+                      <th class="p-3 font-bold text-right">Contrapartida / Próprio (R$)</th>
+                      <th class="p-3 font-bold text-right">Valor Total (R$)</th>
+                      <th class="p-3 font-bold text-center">Regra CGM / Cotações</th>
+                      <th class="p-3 font-bold text-center">Ação</th>
+                    </tr>
+                  </thead>
+                  <tbody id="budget-tbody" class="divide-y divide-slate-200 bg-white">
+                    <!-- Populado via JS -->
+                  </tbody>
+                  <tfoot id="budget-tfoot" class="bg-slate-100 font-bold text-slate-900 border-t-2 border-slate-300">
+                    <!-- Populado via JS -->
+                  </tfoot>
+                </table>
+              </div>
+            </div>
+
+            <!-- SUB-PAINEL 3: FORMULÁRIOS E ANEXOS PREENCHIDOS AUTOMATICAMENTE -->
+            <div id="exp-panel-anexos" class="hidden p-6 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap gap-1.5" id="anexos-selector-pills">
+                  <!-- Populado via JS -->
+                </div>
+                <div class="flex items-center gap-2">
+                  <button onclick="copyCurrentAnexo()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+                    <i class="fa-regular fa-copy mr-1"></i> Copiar Texto
+                  </button>
+                  <button onclick="downloadCurrentAnexoMd()" class="px-3 py-1.5 rounded-xl bg-civic-800 hover:bg-civic-900 text-white text-xs font-bold transition">
+                    <i class="fa-solid fa-file-arrow-down mr-1"></i> Baixar (.MD)
+                  </button>
+                  <button onclick="window.print()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                    <i class="fa-solid fa-print mr-1"></i> Imprimir / PDF
+                  </button>
+                </div>
+              </div>
+
+              <div id="print-document-container" class="bg-white border border-slate-300 rounded-2xl p-5 shadow-inner space-y-3">
+                <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
+                  <div>
+                    <span id="anexo-doc-filename" class="text-[11px] font-mono font-bold text-civic-700">01_Formulario_Inscricao_e_Plano_Trabalho.md</span>
+                    <h4 id="anexo-doc-title" class="text-sm font-extrabold text-slate-900">Formulário de Inscrição e Plano de Trabalho</h4>
+                  </div>
+                  <span class="text-[11px] text-slate-500">Preenchido automaticamente com dados do Cadastro SICAF</span>
+                </div>
+                <textarea id="anexo-doc-editor" rows="22"
+                  class="w-full font-mono text-xs text-slate-800 bg-slate-50 border border-slate-200 rounded-xl p-4 focus:ring-2 focus:ring-civic-800 focus:outline-none leading-relaxed"></textarea>
+              </div>
+            </div>
+
+            <!-- SUB-PAINEL 4: ÁRVORE DO PACOTE E EXPORTAÇÃO .ZIP -->
+            <div id="exp-panel-arvore" class="hidden p-6 space-y-5">
+              <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                  <h4 class="text-base font-extrabold text-emerald-950">Pacote Institucional Pronto para Submissão & Prestação de Contas</h4>
+                  <p class="text-xs text-emerald-800 mt-1">
+                    O arquivo <strong>.ZIP</strong> inclui as 5 pastas estruturadas, todos os formulários e anexos preenchidos em Markdown, a planilha orçamentária em CSV e <strong>os arquivos PDF reais que você anexou no Cadastro SICAF</strong>.
+                  </p>
+                </div>
+                <button onclick="exportCompleteDossierZip()"
+                  class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-md transition flex items-center gap-2 shrink-0">
+                  <i class="fa-solid fa-file-zipper text-base"></i>
+                  <span>Gerar & Baixar Pacote (.ZIP)</span>
+                </button>
+              </div>
+
+              <div id="zip-tree-preview" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Populado via JS -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- SCRIPT COMPLETO DA APLICAÇÃO (ESTADO, MATCH, SICAF E EXPORTAÇÃO .ZIP)   -->
+  <!-- ======================================================================= -->
+  <script>
+    const STORAGE_KEY = 'civicsicaf_editaispro_state_v1';
+
+    // Base de Editais Publicados
+    const EDITAIS_CATALOG = [
+      {
+        id: 'pdm-2026',
+        titulo: 'Programa Municipal Djalma Maranhão (Edital 2026)',
+        orgao: 'SECULT / FUNCARTE • Prefeitura Municipal do Natal',
+        plataforma: 'Portal Directa (directa.natal.rn.gov.br)',
+        esfera: 'Municipal',
+        area: 'Cultural',
+        prazo: '03/11/2026 a 21/12/2026 às 23h59',
+        teto: 195613.20,
+        contrapartidaMinPct: 20,
+        minAnosCnpj: 0,
+        exigeMunicipio: 'Natal',
+        naturezasAceitas: ['OSC_ASSOCIACAO', 'FUNDACAO_PRIVADA', 'EMPRESA_CULTURAL', 'MEI', 'PF'],
+        normativa: 'LC nº 240/2024 • Decreto nº 13.136/2024 • Resolução CNPDM nº 05/2026 • Manual CGM',
+        resumo: 'Incentivo fiscal via renúncia de ISS para projetos culturais realizados em Natal/RN, com limite de até 4 projetos somando R$ 195.613,20, acessibilidade obrigatória e reversão de 10% do produto à SECULT.'
+      },
+      {
+        id: 'transferegov-mrosc',
+        titulo: 'Chamamento Público MROSC / Transferegov.br (Termo de Fomento)',
+        orgao: 'Ministérios / Órgãos Federais & Estaduais',
+        plataforma: 'Transferegov.br (Módulo Parcerias / OSC)',
+        esfera: 'Federal',
+        area: 'Socioambiental',
+        prazo: 'Fluxo Contínuo / Chamamento Público 2026-2027',
+        teto: 500000.00,
+        contrapartidaMinPct: 0,
+        minAnosCnpj: 2,
+        exigeMunicipio: '',
+        naturezasAceitas: ['OSC_ASSOCIACAO', 'FUNDACAO_PRIVADA'],
+        normativa: 'Lei nº 13.019/2014 (MROSC) • Decreto nº 8.726/2016 • Portaria Conjunta MGI/MF/CGU nº 33/2023',
+        resumo: 'Celebração de Termo de Fomento com Organizações da Sociedade Civil (OSCs) sem fins lucrativos para execução de projetos socioambientais, educativos e culturais de interesse público.'
+      },
+      {
+        id: 'fundo-clima-esg',
+        titulo: 'Edital Socioambiental • Fundo Clima & Inovação ESG',
+        orgao: 'MMA / BNDES / Fundos Socioambientais',
+        plataforma: 'Transferegov.br / Plataforma Prosas',
+        esfera: 'Privado/ESG',
+        area: 'Socioambiental',
+        prazo: 'Até 30/01/2027 às 18h00',
+        teto: 350000.00,
+        contrapartidaMinPct: 10,
+        minAnosCnpj: 1,
+        exigeMunicipio: '',
+        naturezasAceitas: ['OSC_ASSOCIACAO', 'FUNDACAO_PRIVADA', 'EMPRESA_CULTURAL'],
+        normativa: 'Lei nº 12.114/2009 • Diretrizes ESG e Política Nacional sobre Mudança do Clima',
+        resumo: 'Apoio a iniciativas de educação ambiental, economia circular, restauração ecológica e adaptação climática alinhadas aos ODS 11, 12, 13 e 15.'
+      },
+      {
+        id: 'pnab-estadual',
+        titulo: 'PNAB • Política Nacional Aldir Blanc (Fomento Cultural & Formação)',
+        orgao: 'Ministério da Cultura (MinC) / Sec. Estadual de Cultura',
+        plataforma: 'Cultura.gov.br / Mapa Cultural',
+        esfera: 'Estadual',
+        area: 'Educação/Formação',
+        prazo: 'Até 15/02/2027 às 23h59',
+        teto: 250000.00,
+        contrapartidaMinPct: 0,
+        minAnosCnpj: 1,
+        exigeMunicipio: '',
+        naturezasAceitas: ['OSC_ASSOCIACAO', 'FUNDACAO_PRIVADA', 'EMPRESA_CULTURAL', 'MEI', 'PF'],
+        normativa: 'Lei nº 14.399/2022 (PNAB) • Decreto nº 11.740/2023 • IN MinC nº 11/2024',
+        resumo: 'Fomento direto a agentes, coletivos e instituições culturais para oficinas formativas, festivais comunitários e circulação artística com cotas de acessibilidade.'
+      },
+      {
+        id: 'rouanet-salic',
+        titulo: 'Lei Federal de Incentivo à Cultura (Lei Rouanet • SALIC)',
+        orgao: 'Ministério da Cultura (MinC) • Secretaria de Economia Criativa',
+        plataforma: 'SALIC (salic.cultura.gov.br)',
+        esfera: 'Federal',
+        area: 'Cultural',
+        prazo: 'Submissão em Fluxo Contínuo (01/02 a 30/11)',
+        teto: 1000000.00,
+        contrapartidaMinPct: 0,
+        minAnosCnpj: 2,
+        exigeMunicipio: '',
+        naturezasAceitas: ['OSC_ASSOCIACAO', 'FUNDACAO_PRIVADA', 'EMPRESA_CULTURAL', 'MEI'],
+        normativa: 'Lei nº 8.313/1991 • Decreto nº 11.453/2023 • IN MinC nº 11/2024',
+        resumo: 'Captação de patrocínio incentivado via renúncia fiscal de IRPJ/IRPF com foco em democratização do acesso, acessibilidade universal e descentralização regional.'
+      }
+    ];
+
+    // Armazenamento em memória para arquivos reais anexados via <input type="file">
+    const uploadedFilesMemory = {};
+
+    // Estado Padrão Inicial (Demonstração Realista)
+    function getDefaultState() {
+      return {
+        isAuthenticated: false,
+        activeView: 'dashboard',
+        activeSicafTab: 'credenciamento',
+        activeExporterTab: 'projeto',
+        activeAnexoKey: '01_Formulario_Inscricao_e_Plano_Trabalho.md',
+        selectedEditalId: 'pdm-2026',
+        org: {
+          razao: 'Instituto Criativo Natalense (ICN)',
+          fantasia: 'ICN Cultura & Educação',
+          cnpj: '12.345.678/0001-90',
+          fundacao: '2019-05-14',
+          natureza: 'OSC_ASSOCIACAO',
+          cnae: '94.93-6-00 - Atividades de organizações associativas ligadas à cultura e à arte | 90.01-9-06 - Atividades de sonorização e iluminação',
+          cim: '184.920-4',
+          endereco: 'Rua Dr. Manoel Augusto Bezerra de Araújo, 240, Vila de Ponta Negra - CEP 59090-430',
+          municipio: 'Natal/RN',
+          mapaCultural: 'Agente #4812 (Ativo)',
+          transferegov: 'Proponente Habilitado #882910',
+          banco: 'Banco do Brasil • Ag. 3525-4 • CC Exclusiva 44.120-9',
+          repNome: 'Ana Carolina da Silva',
+          repCpf: '123.456.789-00',
+          repRg: '2.456.789 SSP/RN',
+          repCargo: 'Diretora Presidente',
+          repMandatoInicio: '2025-01-15',
+          repMandatoFim: '2028-01-14',
+          repTelefone: '(84) 99988-7766',
+          repEmail: 'diretoria@institutocriativonatal.org.br',
+          portfolio: 'Organização sem fins lucrativos sediada em Ponta Negra (Natal/RN), com 7 anos de atuação comprovada na realização de festivais literários, oficinas de poesia periférica, educação socioambiental e formação de jovens produtores culturais.',
+          naoImpedimento: true
+        },
+        docsJuridica: [
+          { id: 'doc_cnpj', nome: 'Comprovante de Inscrição e Situação Cadastral (Cartão CNPJ)', status: 'Válido', validade: '2027-06-30', codigo: 'RFB-9941.2201.8832', fileName: 'Cartao_CNPJ_ICN_Ativo.pdf' },
+          { id: 'doc_estatuto', nome: 'Estatuto Social Consolidado e Registrado em Cartório', status: 'Válido', validade: 'Indeterminado', codigo: 'CART-2ºOF-44102', fileName: 'Estatuto_Social_Consolidado_ICN.pdf' },
+          { id: 'doc_ata', nome: 'Ata de Eleição e Posse da Diretoria Atual em Exercício', status: 'Válido', validade: '2028-01-14', codigo: 'ATA-REG-77812', fileName: 'Ata_Posse_Diretoria_2025_2028.pdf' },
+          { id: 'doc_rg_rep', nome: 'Documento Oficial com Foto (RG e CPF) do Representante Legal', status: 'Válido', validade: 'Indeterminado', codigo: 'SSP-RN-2456789', fileName: 'RG_CPF_Ana_Carolina_Silva.pdf' },
+          { id: 'doc_endereco', nome: 'Comprovante de Domicílio Fiscal no Município (Conta / IPTU)', status: 'Válido', validade: '2027-02-28', codigo: 'COSERN-2026-11', fileName: 'Comprovante_Endereco_Natal_RN.pdf' },
+          { id: 'doc_portfolio', nome: 'Portfólio Cultural e Comprovante de Cadastro no Mapa Cultural de Natal', status: 'Pendente', validade: '2027-12-31', codigo: 'MAPA-NATAL-4812', fileName: '' }
+        ],
+        docsFiscal: [
+          { id: 'cnd_federal', nome: 'Certidão Negativa de Débitos Federais e Dívida Ativa da União (PGFN/RFB)', status: 'Válido', validade: '2027-04-15', codigo: 'PGFN-882A.441C.901B', fileName: 'CND_Federal_PGFN_ICN.pdf' },
+          { id: 'cnd_estadual', nome: 'Certidão Conjunta Negativa de Débitos Estaduais (SET / PGE-RN)', status: 'Válido', validade: '2027-02-20', codigo: 'SEFAZ-RN-551029', fileName: 'CND_Estadual_RN_ICN.pdf' },
+          { id: 'cnd_municipal', nome: 'Certidão Negativa de Débitos Municipais (SEMUT Natal/RN - Obrigatória LC 240/24)', status: 'Válido', validade: '2027-01-30', codigo: 'SEMUT-2026-99182', fileName: 'CND_Municipal_SEMUT_Natal.pdf' },
+          { id: 'cnd_fgts', nome: 'Certificado de Regularidade do FGTS (CRF / Caixa Econômica Federal)', status: 'Pendente', validade: '2026-12-10', codigo: 'CRF-202611099812', fileName: '' },
+          { id: 'cnd_trabalhista', nome: 'Certidão Negativa de Débitos Trabalhistas (CNDT / TST)', status: 'Válido', validade: '2027-05-10', codigo: 'TST-77312904/2026', fileName: 'CNDT_Trabalhista_ICN.pdf' }
+        ],
+        project: {
+          titulo: 'LITERATURA É A RIMA: Festival das Letras e Rimas de Ponta Negra',
+          periodo: 'Julho a Dezembro de 2027',
+          local: 'Vila de Ponta Negra e Escolas Públicas Municipais/Estaduais de Natal/RN',
+          processo: 'PAE-2026-SECULT-00119',
+          publico: '1.200 pessoas (100% gratuito + 10% reversão à SECULT)',
+          justificativa: 'O projeto "LITERATURA É A RIMA: Festival das Letras e Rimas de Ponta Negra" promove a democratização do acesso ao livro, à leitura e à poesia falada (slam/repente) em Natal/RN. Totalmente enquadrado na Lei Complementar nº 240/2024 e na Resolução CNPDM nº 05/2026, o festival valoriza artistas e técnicos domiciliados em Natal e fomenta a formação literária gratuita de jovens da rede pública.',
+          metas: 'Meta 01: Realizar 06 oficinas criativas de literatura, rima e poesia periférica em escolas públicas de Ponta Negra (180 jovens certificados - Anexo P).\nMeta 02: Promover 02 dias de Festival Cultural gratuito com batalhas de rima, saraus e mostra literária para 1.000 espectadores.\nMeta 03: Entregar 10% da tiragem de zines/antologia poética e registros audiovisuais como reversão obrigatória à SECULT/FUNCARTE.',
+          acessibilidade: 'Contratação de intérpretes de Libras para 100% das oficinas e apresentações de palco, serviço de audiodescrição ao vivo, sinalização tátil e estrutura física com rampas e área reservada para pessoas com deficiência.'
+        },
+        budget: [
+          { id: 1, categoria: '1. Pré-Produção', item: 'Coordenação Geral, Curadoria Literária e Produção Executiva (4 meses)', solicitado: 20000, proprio: 5000, tipoExcecao: false },
+          { id: 2, categoria: '2. Produção / Execução', item: 'Cachês Artísticos (Poetas, MCs, Repentistas e Oficineiros Locais de Natal)', solicitado: 45000, proprio: 5000, tipoExcecao: true },
+          { id: 3, categoria: '2. Produção / Execução', item: 'Locação de Palco, Sonorização, Iluminação e Estrutura Logística', solicitado: 45000, proprio: 10000, tipoExcecao: false },
+          { id: 4, categoria: '3. Acessibilidade', item: 'Intérpretes de Libras, Audiodescrição e Adaptações Físicas (Art. 7º LC 240)', solicitado: 15000, proprio: 0, tipoExcecao: false },
+          { id: 5, categoria: '4. Comunicação', item: 'Assessoria de Imprensa, Design Gráfico, Impressão de Antologia e Tráfego', solicitado: 20000, proprio: 7000, tipoExcecao: false },
+          { id: 6, categoria: '5. Custos Administrativos', item: 'Assessoria Contábil, Jurídica e Prestação de Contas (Manual CGM)', solicitado: 15000, proprio: 5000, tipoExcecao: false }
+        ]
+      };
+    }
+
+    let appState = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          return JSON.parse(raw);
+        }
+      } catch (e) {
+        console.warn('Erro ao ler localStorage:', e);
+      }
+      return getDefaultState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.warn('Erro ao salvar no localStorage:', e);
+      }
+    }
+
+    function resetDemoState() {
+      appState = getDefaultState();
+      appState.isAuthenticated = true;
+      saveState();
+      renderAll();
+      showToast('Dados de demonstração restaurados com sucesso!', 'info');
+    }
+
+    // =========================================================================
+    // UTILITÁRIOS GERAIS
+    // =========================================================================
+    function formatBRL(val) {
+      return Number(val || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function formatDateBR(isoDate) {
+      if (!isoDate || isoDate === 'Indeterminado') return isoDate || '—';
+      const parts = isoDate.split('-');
+      if (parts.length !== 3) return isoDate;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    function calculateOrgYears(fundacaoIso) {
+      if (!fundacaoIso) return 0;
+      const start = new Date(fundacaoIso);
+      const now = new Date('2026-11-29');
+      const diffMs = now - start;
+      return Math.max(0, +(diffMs / (1000 * 60 * 60 * 24 * 365.25)).toFixed(1));
+    }
+
+    function showToast(message, type = 'success') {
+      const stack = document.getElementById('toast-stack');
+      const el = document.createElement('div');
+      const styles = {
+        success: 'bg-emerald-600 text-white border-emerald-700',
+        warning: 'bg-amber-500 text-white border-amber-600',
+        error: 'bg-red-600 text-white border-red-700',
+        info: 'bg-civic-900 text-white border-slate-700'
+      };
+      const icons = {
+        success: 'fa-circle-check',
+        warning: 'fa-triangle-exclamation',
+        error: 'fa-circle-xmark',
+        info: 'fa-circle-info'
+      };
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-xl border text-xs sm:text-sm font-semibold flex items-center gap-3 transition-all ${styles[type] || styles.info}`;
+      el.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-base shrink-0"></i><span>${message}</span>`;
+      stack.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(6px)';
+        setTimeout(() => el.remove(), 300);
+      }, 3500);
+    }
+
+    // =========================================================================
+    // 1. AUTENTICAÇÃO E NAVEGAÇÃO
+    // =========================================================================
+    function switchAuthMode(mode) {
+      const loginForm = document.getElementById('login-form');
+      const regForm = document.getElementById('register-form');
+      const tabLogin = document.getElementById('auth-tab-login');
+      const tabReg = document.getElementById('auth-tab-register');
+
+      if (mode === 'login') {
+        loginForm.classList.remove('hidden');
+        regForm.classList.add('hidden');
+        tabLogin.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-civic-800 text-white transition';
+        tabReg.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition';
+      } else {
+        loginForm.classList.add('hidden');
+        regForm.classList.remove('hidden');
+        tabReg.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-civic-800 text-white transition';
+        tabLogin.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition';
+      }
+    }
+
+    function quickDemoLogin() {
+      appState.isAuthenticated = true;
+      saveState();
+      updateAuthVisibility();
+      renderAll();
+      showToast(`Bem-vindo(a), ${appState.org.repNome} (${appState.org.fantasia})!`, 'success');
+    }
+
+    function handleLoginSubmit(e) {
+      e.preventDefault();
+      const idVal = document.getElementById('login-identifier').value.trim();
+      if (idVal && idVal !== appState.org.cnpj && !idVal.includes('@')) {
+        appState.org.cnpj = idVal;
+      }
+      appState.isAuthenticated = true;
+      saveState();
+      updateAuthVisibility();
+      renderAll();
+      showToast('Autenticação realizada com sucesso!', 'success');
+    }
+
+    function handleRegisterSubmit(e) {
+      e.preventDefault();
+      appState.org.razao = document.getElementById('reg-razao').value.trim();
+      appState.org.fantasia = appState.org.razao.split(' ').slice(0, 3).join(' ');
+      appState.org.cnpj = document.getElementById('reg-cnpj').value.trim();
+      appState.org.municipio = document.getElementById('reg-cidade').value.trim();
+      appState.org.repNome = document.getElementById('reg-rep').value.trim();
+      appState.org.repEmail = document.getElementById('reg-email').value.trim();
+      appState.isAuthenticated = true;
+      saveState();
+      updateAuthVisibility();
+      renderAll();
+      showToast('Organização cadastrada! Complete os documentos no módulo SICAF.', 'success');
+    }
+
+    function logoutUser() {
+      appState.isAuthenticated = false;
+      saveState();
+      updateAuthVisibility();
+      showToast('Sessão encerrada com segurança.', 'info');
+    }
+
+    function updateAuthVisibility() {
+      const loginEl = document.getElementById('login-screen');
+      const appEl = document.getElementById('app-shell');
+      if (appState.isAuthenticated) {
+        loginEl.classList.add('hidden');
+        appEl.classList.remove('hidden');
+      } else {
+        loginEl.classList.remove('hidden');
+        appEl.classList.add('hidden');
+      }
+    }
+
+    function toggleMobileNav() {
+      const nav = document.getElementById('sidebar-nav');
+      nav.classList.toggle('hidden');
+      nav.classList.toggle('flex');
+    }
+
+    function navigateTo(viewName) {
+      appState.activeView = viewName;
+      saveState();
+
+      const views = ['dashboard', 'sicaf', 'match', 'exporter'];
+      const meta = {
+        dashboard: { bc: 'Dashboard Executivo', title: 'Visão Geral de Prontidão & Captação' },
+        sicaf: { bc: 'Cadastro SICAF & Docs', title: 'Repositório Institucional, Dirigentes & Certidões' },
+        match: { bc: 'Match de Editais', title: 'Motor de Elegibilidade: Editais × Organização' },
+        exporter: { bc: 'Enquadrador & Exportador', title: 'Enquadramento Legal & Geração de Dossiê (.ZIP)' }
+      };
+
+      views.forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== viewName);
+        const btn = document.getElementById(`nav-${v}`);
+        if (v === viewName) {
+          btn.className = 'nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold bg-civic-800 text-white shadow-sm transition';
+        } else {
+          btn.className = 'nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition';
+        }
+      });
+
+      document.getElementById('topbar-breadcrumb').textContent = meta[viewName].bc;
+      document.getElementById('topbar-title').textContent = meta[viewName].title;
+
+      // Fecha menu mobile se aberto
+      if (window.innerWidth < 1024) {
+        document.getElementById('sidebar-nav').classList.add('hidden');
+        document.getElementById('sidebar-nav').classList.remove('flex');
+      }
+
+      renderAll();
+    }
+
+    // =========================================================================
+    // 2. CÁLCULO DE PRONTIDÃO SICAF & MOTOR DE MATCH DE EDITAIS
+    // =========================================================================
+    function computeSicafStats() {
+      const allDocs = [...appState.docsJuridica, ...appState.docsFiscal];
+      const validDocs = allDocs.filter(d => d.status === 'Válido').length;
+      const pendingOrExpired = allDocs.filter(d => d.status !== 'Válido');
+      const pct = Math.round((validDocs / allDocs.length) * 100);
+      return {
+        totalDocs: allDocs.length,
+        validDocs,
+        pendingCount: pendingOrExpired.length,
+        pendingList: pendingOrExpired,
+        pct
+      };
+    }
+
+    function computeEditalMatch(edital) {
+      const org = appState.org;
+      const anosCnpj = calculateOrgYears(org.fundacao);
+      const cndMunicipal = appState.docsFiscal.find(d => d.id === 'cnd_municipal');
+      const cndFederal = appState.docsFiscal.find(d => d.id === 'cnd_federal');
+      const docAta = appState.docsJuridica.find(d => d.id === 'doc_ata');
+      const sicafStats = computeSicafStats();
+
+      const checks = [];
+      let score = 0;
+
+      // Critério 1: Natureza Jurídica (25 pts)
+      const natOk = edital.naturezasAceitas.includes(org.natureza);
+      if (natOk) score += 25;
+      checks.push({
+        ok: natOk,
+        label: 'Natureza Jurídica & CNAE',
+        detail: natOk ? 'Perfil institucional compatível com o edital.' : 'Edital exige OSC sem fins lucrativos (PJ).'
+      });
+
+      // Critério 2: Domicílio Fiscal (20 pts)
+      const munOk = !edital.exigeMunicipio || org.municipio.toLowerCase().includes(edital.exigeMunicipio.toLowerCase());
+      if (munOk) score += 20;
+      checks.push({
+        ok: munOk,
+        label: edital.exigeMunicipio ? `Domicílio em ${edital.exigeMunicipio}/RN` : 'Abrangência Territorial',
+        detail: munOk ? `Sede confirmada em ${org.municipio}.` : `Exige domicílio fiscal em ${edital.exigeMunicipio}/RN (atual: ${org.municipio}).`
+      });
+
+      // Critério 3: Tempo de Constituição do CNPJ (15 pts)
+      const tempoOk = anosCnpj >= edital.minAnosCnpj;
+      if (tempoOk) score += 15;
+      checks.push({
+        ok: tempoOk,
+        label: `Tempo de CNPJ (Mín. ${edital.minAnosCnpj} ano(s))`,
+        detail: tempoOk ? `Organização possui ${anosCnpj} anos de atividade.` : `CNPJ possui ${anosCnpj} anos; edital exige ${edital.minAnosCnpj} ano(s).`
+      });
+
+      // Critério 4: Regularidade Fiscal Crítica (25 pts)
+      const fiscalOk = edital.id === 'pdm-2026'
+        ? (cndMunicipal && cndMunicipal.status === 'Válido')
+        : (cndFederal && cndFederal.status === 'Válido');
+      if (fiscalOk) score += 25;
+      checks.push({
+        ok: fiscalOk,
+        label: edital.id === 'pdm-2026' ? 'CND Municipal SEMUT Natal' : 'CND Federal PGFN / RFB',
+        detail: fiscalOk ? 'Certidão negativa válida e regular.' : 'Certidão pendente ou vencida (risco de inabilitação).'
+      });
+
+      // Critério 5: Mandato da Diretoria + Não Impedimento + Completude SICAF (15 pts)
+      const govOk = (docAta && docAta.status === 'Válido') && org.naoImpedimento && sicafStats.pct >= 70;
+      if (govOk) score += 15;
+      else if (org.naoImpedimento) score += 8;
+      checks.push({
+        ok: govOk,
+        label: 'Ata Diretoria, Não Impedimento & SICAF',
+        detail: govOk
+          ? `Mandato vigente até ${formatDateBR(org.repMandatoFim)} e SICAF em ${sicafStats.pct}%.`
+          : `Conclua documentos pendentes no SICAF (atual ${sicafStats.pct}%) e confirme declaração ética.`
+      });
+
+      return { score: Math.min(100, score), checks };
+    }
+
+    // =========================================================================
+    // 3. RENDERIZAÇÃO DO DASHBOARD EXECUTIVO
+    // =========================================================================
+    function renderDashboard() {
+      const stats = computeSicafStats();
+      const ed = EDITAIS_CATALOG.find(e => e.id === appState.selectedEditalId) || EDITAIS_CATALOG[0];
+
+      // Atualiza Sidebar
+      document.getElementById('sidebar-sicaf-pct').textContent = `${stats.pct}%`;
+      document.getElementById('sidebar-org-name').textContent = appState.org.razao;
+      document.getElementById('sidebar-org-cnpj').textContent = appState.org.cnpj;
+      document.getElementById('nav-badge-sicaf').textContent = `${stats.validDocs}/${stats.totalDocs}`;
+
+      // Match count >= 80%
+      const matches = EDITAIS_CATALOG.map(e => ({ edital: e, ...computeEditalMatch(e) }));
+      const highMatches = matches.filter(m => m.score >= 80).sort((a, b) => b.score - a.score);
+      document.getElementById('nav-badge-match').textContent = highMatches.length;
+
+      // KPIs
+      document.getElementById('kpi-sicaf-pct').textContent = `${stats.pct}%`;
+      document.getElementById('kpi-sicaf-detail').textContent = `${stats.validDocs}/${stats.totalDocs} docs válidos`;
+      document.getElementById('kpi-sicaf-bar').style.width = `${stats.pct}%`;
+
+      document.getElementById('kpi-match-count').textContent = highMatches.length;
+      document.getElementById('kpi-match-top').textContent = highMatches.length > 0
+        ? `Melhor match: ${highMatches[0].edital.titulo.split('(')[0]} (${highMatches[0].score}%)`
+        : 'Atualize o cadastro SICAF para elevar o score';
+
+      const sumSol = appState.budget.reduce((acc, r) => acc + Number(r.solicitado || 0), 0);
+      const sumProp = appState.budget.reduce((acc, r) => acc + Number(r.proprio || 0), 0);
+      document.getElementById('kpi-cap-teto').textContent = formatBRL(ed.teto);
+      document.getElementById('kpi-cap-sub').innerHTML = `Projeto enquadrado: <strong>${formatBRL(sumSol + sumProp)}</strong>`;
+
+      document.getElementById('kpi-alerts-count').textContent = stats.pendingCount;
+      document.getElementById('kpi-alerts-msg').textContent = stats.pendingCount > 0
+        ? `Pendente: ${stats.pendingList[0].nome.split('(')[0]}`
+        : 'Nenhuma pendência documental crítica!';
+
+      document.getElementById('dashboard-active-edital').textContent = ed.titulo;
+
+      // Lista de CNDs no Dashboard
+      const cndContainer = document.getElementById('dashboard-cnd-list');
+      cndContainer.innerHTML = appState.docsFiscal.map(cnd => {
+        const badgeStyle = cnd.status === 'Válido'
+          ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+          : cnd.status === 'Pendente'
+            ? 'bg-amber-100 text-amber-800 border-amber-200'
+            : 'bg-red-100 text-red-800 border-red-200';
+        return `
+          <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <i class="fa-solid ${cnd.status === 'Válido' ? 'fa-circle-check text-emerald-600' : 'fa-clock text-amber-500'}"></i>
+              <div class="truncate">
+                <div class="text-xs font-bold text-slate-800 truncate">${cnd.nome}</div>
+                <div class="text-[11px] font-mono text-slate-500">Validade: ${formatDateBR(cnd.validade)} • Cód: ${cnd.codigo || '—'}</div>
+              </div>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${badgeStyle}">${cnd.status}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 4. RENDERIZAÇÃO E CONTROLES DO CADASTRO SICAF
+    // =========================================================================
+    function switchSicafTab(tab) {
+      appState.activeSicafTab = tab;
+      ['credenciamento', 'dirigentes', 'juridica', 'fiscal'].forEach(t => {
+        document.getElementById(`sicaf-panel-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`sicaf-tab-${t}`);
+        if (t === tab) {
+          btn.className = 'sicaf-tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-civic-800 text-white transition';
+        } else {
+          btn.className = 'sicaf-tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+        }
+      });
+    }
+
+    function renderSicafView() {
+      const o = appState.org;
+      const stats = computeSicafStats();
+      document.getElementById('sicaf-header-score').textContent = `${stats.pct}% Pronta`;
+
+      // Preenche Nível I
+      document.getElementById('org-razao').value = o.razao;
+      document.getElementById('org-fantasia').value = o.fantasia;
+      document.getElementById('org-cnpj').value = o.cnpj;
+      document.getElementById('org-fundacao').value = o.fundacao;
+      document.getElementById('org-natureza').value = o.natureza;
+      document.getElementById('org-cnae').value = o.cnae;
+      document.getElementById('org-cim').value = o.cim;
+      document.getElementById('org-endereco').value = o.endereco;
+      document.getElementById('org-municipio').value = o.municipio;
+      document.getElementById('org-mapacultural').value = o.mapaCultural;
+      document.getElementById('org-transferegov').value = o.transferegov;
+      document.getElementById('org-banco').value = o.banco;
+
+      const anos = calculateOrgYears(o.fundacao);
+      document.getElementById('org-age-badge').textContent = `Tempo de Constituição: ${anos} anos`;
+
+      // Preenche Nível II
+      document.getElementById('rep-nome').value = o.repNome;
+      document.getElementById('rep-cpf').value = o.repCpf;
+      document.getElementById('rep-rg').value = o.repRg;
+      document.getElementById('rep-cargo').value = o.repCargo;
+      document.getElementById('rep-mandato-inicio').value = o.repMandatoInicio;
+      document.getElementById('rep-mandato-fim').value = o.repMandatoFim;
+      document.getElementById('rep-telefone').value = o.repTelefone;
+      document.getElementById('rep-email').value = o.repEmail;
+      document.getElementById('org-portfolio').value = o.portfolio;
+      document.getElementById('rep-nao-impedimento').checked = !!o.naoImpedimento;
+
+      const mandatoVigente = o.repMandatoFim && new Date(o.repMandatoFim) >= new Date('2026-11-29');
+      const mBadge = document.getElementById('mandato-status-badge');
+      mBadge.textContent = mandatoVigente ? `Mandato Vigente até ${formatDateBR(o.repMandatoFim)}` : 'Mandato Vencido / Atualizar Ata';
+      mBadge.className = mandatoVigente
+        ? 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800'
+        : 'px-3 py-1 rounded-full text-xs font-bold bg-red-100 text-red-800';
+
+      // Renderiza Níveis III e IV
+      renderDocumentList('juridica', appState.docsJuridica, 'sicaf-docs-juridica-list');
+      renderDocumentList('fiscal', appState.docsFiscal, 'sicaf-docs-fiscal-list');
+    }
+
+    function renderDocumentList(group, docsArray, containerId) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = docsArray.map((doc, idx) => {
+        const hasUploadedBinary = !!uploadedFilesMemory[doc.id];
+        return `
+          <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="space-y-1 max-w-xl">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase ${
+                  doc.status === 'Válido' ? 'bg-emerald-100 text-emerald-800' :
+                  doc.status === 'Pendente' ? 'bg-amber-100 text-amber-800' :
+                  'bg-red-100 text-red-800'
+                }">${doc.status}</span>
+                <span class="text-xs sm:text-sm font-bold text-slate-900">${doc.nome}</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-3 text-[11px] text-slate-600">
+                <span>Arquivo: <strong class="font-mono text-civic-800">${doc.fileName || 'Nenhum arquivo anexado'}</strong></span>
+                ${hasUploadedBinary ? '<span class="px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 font-bold">PDF em memória p/ .ZIP</span>' : ''}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 items-center w-full lg:w-auto">
+              <select onchange="updateSicafDoc('${group}', ${idx}, 'status', this.value)"
+                class="px-2.5 py-1.5 text-xs font-bold border border-slate-300 rounded-xl bg-white focus:ring-2 focus:ring-civic-800 focus:outline-none">
+                <option value="Válido" ${doc.status === 'Válido' ? 'selected' : ''}>✓ Válido</option>
+                <option value="Pendente" ${doc.status === 'Pendente' ? 'selected' : ''}>⏳ Pendente</option>
+                <option value="Vencido" ${doc.status === 'Vencido' ? 'selected' : ''}>✕ Vencido</option>
+              </select>
+
+              <input type="text" value="${doc.validade}" placeholder="Validade (AAAA-MM-DD)"
+                onchange="updateSicafDoc('${group}', ${idx}, 'validade', this.value)"
+                class="px-2.5 py-1.5 text-xs font-mono border border-slate-300 rounded-xl bg-white focus:ring-2 focus:ring-civic-800 focus:outline-none" />
+
+              <input type="text" value="${doc.codigo}" placeholder="Cód. Autenticação"
+                onchange="updateSicafDoc('${group}', ${idx}, 'codigo', this.value)"
+                class="px-2.5 py-1.5 text-xs font-mono border border-slate-300 rounded-xl bg-white focus:ring-2 focus:ring-civic-800 focus:outline-none" />
+
+              <label class="cursor-pointer px-3 py-1.5 rounded-xl bg-civic-800 hover:bg-civic-900 text-white text-xs font-bold text-center transition flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-upload"></i>
+                <span>Anexar PDF</span>
+                <input type="file" accept=".pdf,.png,.jpg,.jpeg,.doc,.docx" class="hidden"
+                  onchange="handleSicafFileUpload('${group}', ${idx}, event)" />
+              </label>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateSicafDoc(group, idx, field, val) {
+      const list = group === 'juridica' ? appState.docsJuridica : appState.docsFiscal;
+      list[idx][field] = val;
+      saveState();
+      renderAll();
+      showToast('Status documental atualizado e sincronizado com o Match!', 'success');
+    }
+
+    function handleSicafFileUpload(group, idx, event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const list = group === 'juridica' ? appState.docsJuridica : appState.docsFiscal;
+      const docObj = list[idx];
+
+      uploadedFilesMemory[docObj.id] = file;
+      docObj.fileName = file.name;
+      docObj.status = 'Válido';
+      saveState();
+      renderAll();
+      showToast(`Arquivo "${file.name}" anexado e marcado como Válido!`, 'success');
+    }
+
+    function handleSicafInput() {
+      appState.org = {
+        ...appState.org,
+        razao: document.getElementById('org-razao').value,
+        fantasia: document.getElementById('org-fantasia').value,
+        cnpj: document.getElementById('org-cnpj').value,
+        fundacao: document.getElementById('org-fundacao').value,
+        natureza: document.getElementById('org-natureza').value,
+        cnae: document.getElementById('org-cnae').value,
+        cim: document.getElementById('org-cim').value,
+        endereco: document.getElementById('org-endereco').value,
+        municipio: document.getElementById('org-municipio').value,
+        mapaCultural: document.getElementById('org-mapacultural').value,
+        transferegov: document.getElementById('org-transferegov').value,
+        banco: document.getElementById('org-banco').value,
+        repNome: document.getElementById('rep-nome').value,
+        repCpf: document.getElementById('rep-cpf').value,
+        repRg: document.getElementById('rep-rg').value,
+        repCargo: document.getElementById('rep-cargo').value,
+        repMandatoInicio: document.getElementById('rep-mandato-inicio').value,
+        repMandatoFim: document.getElementById('rep-mandato-fim').value,
+        repTelefone: document.getElementById('rep-telefone').value,
+        repEmail: document.getElementById('rep-email').value,
+        portfolio: document.getElementById('org-portfolio').value,
+        naoImpedimento: document.getElementById('rep-nao-impedimento').checked
+      };
+      saveState();
+      renderDashboard();
+    }
+
+    function saveSicafData(notify) {
+      handleSicafInput();
+      renderAll();
+      if (notify) {
+        showToast('Cadastro SICAF salvo e recalculado em todos os editais!', 'success');
+      }
+    }
+
+    // =========================================================================
+    // 5. RENDERIZAÇÃO DO MOTOR DE MATCH DE EDITAIS
+    // =========================================================================
+    function renderMatchView() {
+      const esferaFilter = document.getElementById('match-filter-esfera').value;
+      const areaFilter = document.getElementById('match-filter-area').value;
+      const minScoreFilter = Number(document.getElementById('match-filter-score').value || 0);
+
+      const evaluated = EDITAIS_CATALOG.map(ed => ({
+        edital: ed,
+        ...computeEditalMatch(ed)
+      }))
+      .filter(item => {
+        const okEsfera = esferaFilter === 'TODAS' || item.edital.esfera === esferaFilter;
+        const okArea = areaFilter === 'TODAS' || item.edital.area === areaFilter;
+        const okScore = item.score >= minScoreFilter;
+        return okEsfera && okArea && okScore;
+      })
+      .sort((a, b) => b.score - a.score);
+
+      const container = document.getElementById('match-cards-container');
+      if (evaluated.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl p-8 border border-dashed border-slate-300 text-center text-sm text-slate-500">
+            Nenhum edital corresponde aos filtros selecionados. Experimente ampliar a faixa de score ou esfera.
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = evaluated.map(({ edital, score, checks }) => {
+        const isCurrent = edital.id === appState.selectedEditalId;
+        const scoreColor = score >= 80
+          ? 'text-emerald-600 bg-emerald-50 border-emerald-200'
+          : score >= 60
+            ? 'text-amber-600 bg-amber-50 border-amber-200'
+            : 'text-red-600 bg-red-50 border-red-200';
+
+        return `
+          <div class="bg-white rounded-2xl p-6 border-2 transition shadow-sm ${
+            isCurrent ? 'border-civic-800 ring-2 ring-civic-800/10' : 'border-slate-200'
+          }">
+            <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-4 pb-4 border-b border-slate-100">
+              <div class="space-y-1.5 max-w-3xl">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-civic-100 text-civic-800">${edital.esfera}</span>
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700">${edital.area}</span>
+                  ${isCurrent ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-600 text-white">● Edital Ativo no Enquadrador</span>' : ''}
+                </div>
+                <h4 class="text-base sm:text-lg font-extrabold text-slate-900">${edital.titulo}</h4>
+                <p class="text-xs text-slate-600">${edital.orgao} • <strong>Plataforma:</strong> ${edital.plataforma}</p>
+                <p class="text-xs text-slate-700 leading-relaxed pt-1">${edital.resumo}</p>
+              </div>
+
+              <!-- Score Box & Botão Enquadrar -->
+              <div class="flex sm:flex-row lg:flex-col items-center lg:items-end justify-between gap-3 shrink-0">
+                <div class="px-4 py-2.5 rounded-2xl border text-center ${scoreColor}">
+                  <div class="text-[10px] font-extrabold uppercase tracking-wider">Score de Match</div>
+                  <div class="text-2xl font-extrabold font-mono">${score}%</div>
+                </div>
+
+                <button onclick="selectEditalAndEnquadrar('${edital.id}')"
+                  class="px-4 py-2.5 rounded-xl bg-civic-800 hover:bg-civic-900 text-white text-xs font-bold shadow-sm transition flex items-center gap-2">
+                  <i class="fa-solid fa-wand-magic-sparkles text-emerald-400"></i>
+                  <span>Selecionar Edital & Enquadrar Projeto</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Detalhamento Transparente do Match (5 Critérios) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 pt-4">
+              ${checks.map(chk => `
+                <div class="p-3 rounded-xl border ${chk.ok ? 'bg-emerald-50/60 border-emerald-200' : 'bg-amber-50/70 border-amber-200'}">
+                  <div class="flex items-center gap-1.5 text-xs font-bold ${chk.ok ? 'text-emerald-900' : 'text-amber-950'}">
+                    <i class="fa-solid ${chk.ok ? 'fa-circle-check text-emerald-600' : 'fa-triangle-exclamation text-amber-600'}"></i>
+                    <span class="truncate">${chk.label}</span>
+                  </div>
+                  <p class="text-[11px] text-slate-600 mt-1 leading-snug">${chk.detail}</p>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 mt-4 pt-3 border-t border-slate-100 text-xs text-slate-600">
+              <span><strong>Teto Legal:</strong> <span class="font-mono font-bold text-civic-900">${formatBRL(edital.teto)}</span></span>
+              <span><strong>Contrapartida Mínima:</strong> ${edital.contrapartidaMinPct > 0 ? edital.contrapartidaMinPct + '%' : 'Facultativa'}</span>
+              <span><strong>Prazo:</strong> <span class="text-amber-700 font-semibold">${edital.prazo}</span></span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectEditalAndEnquadrar(editalId) {
+      appState.selectedEditalId = editalId;
+      saveState();
+      navigateTo('exporter');
+      showToast(`Edital "${EDITAIS_CATALOG.find(e => e.id === editalId).titulo}" carregado no Enquadrador!`, 'success');
+    }
+
+    // =========================================================================
+    // 6. ENQUADRADOR & EXPORTADOR DE PROJETO (REGRAS, PLANILHA, ANEXOS E .ZIP)
+    // =========================================================================
+    function switchExporterTab(tab) {
+      appState.activeExporterTab = tab;
+      ['projeto', 'planilha', 'anexos', 'arvore'].forEach(t => {
+        document.getElementById(`exp-panel-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`exp-tab-${t}`);
+        if (t === tab) {
+          btn.className = 'exp-tab-btn px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl border-b-2 border-civic-800 text-civic-800 bg-white transition';
+        } else {
+          btn.className = 'exp-tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-xl border-b-2 border-transparent text-slate-600 hover:text-civic-800 transition';
+        }
+      });
+    }
+
+    function renderExporterView() {
+      const ed = EDITAIS_CATALOG.find(e => e.id === appState.selectedEditalId) || EDITAIS_CATALOG[0];
+      const sumSol = appState.budget.reduce((a, b) => a + Number(b.solicitado || 0), 0);
+      const sumProp = appState.budget.reduce((a, b) => a + Number(b.proprio || 0), 0);
+      const sumTot = sumSol + sumProp;
+      const pctContra = sumSol > 0 ? (sumProp / sumSol) * 100 : 0;
+
+      // Header do Edital Enquadrado
+      document.getElementById('exporter-edital-header').innerHTML = `
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500 text-white uppercase">Enquadramento Ativo</span>
+              <span class="text-xs font-mono text-slate-300">${ed.normativa}</span>
+            </div>
+            <h3 class="text-lg sm:text-xl font-extrabold text-white">${ed.titulo}</h3>
+            <p class="text-xs text-slate-300">
+              <strong>Proponente:</strong> ${appState.org.razao} (${appState.org.cnpj}) &nbsp;•&nbsp;
+              <strong>Plataforma:</strong> ${ed.plataforma}
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="navigateTo('match')" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700 transition">
+              Trocar Edital
+            </button>
+            <button onclick="exportCompleteDossierZip()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-extrabold shadow transition flex items-center gap-2">
+              <i class="fa-solid fa-file-zipper"></i>
+              <span>Baixar Dossiê (.ZIP)</span>
+            </button>
+          </div>
+        </div>
+      `;
+
+      // Preenche inputs do projeto
+      const p = appState.project;
+      document.getElementById('proj-titulo').value = p.titulo;
+      document.getElementById('proj-periodo').value = p.periodo;
+      document.getElementById('proj-local').value = p.local;
+      document.getElementById('proj-processo').value = p.processo;
+      document.getElementById('proj-publico').value = p.publico;
+      document.getElementById('proj-justificativa').value = p.justificativa;
+      document.getElementById('proj-metas').value = p.metas;
+      document.getElementById('proj-acessibilidade').value = p.acessibilidade;
+
+      // Validador de Regras Legais (4 cards)
+      const dentroTeto = sumTot <= ed.teto && sumTot > 0;
+      const contraOk = pctContra >= ed.contrapartidaMinPct;
+      const hasAcessibilidade = appState.budget.some(b => b.categoria.toLowerCase().includes('acessibilidade') && (b.solicitado + b.proprio) > 0);
+      const itensCotacao = appState.budget.filter(b => (b.solicitado + b.proprio) >= 500 && !b.tipoExcecao).length;
+
+      document.getElementById('legal-rules-validator').innerHTML = `
+        <div class="p-3.5 rounded-2xl border ${dentroTeto ? 'bg-emerald-50 border-emerald-200' : 'bg-red-50 border-red-300'}">
+          <div class="text-[11px] font-bold uppercase ${dentroTeto ? 'text-emerald-800' : 'text-red-800'}">
+            ${dentroTeto ? '✓ Teto Orçamentário OK' : '✕ Excede Teto Legal'}
+          </div>
+          <div class="text-sm font-extrabold font-mono text-slate-900 mt-0.5">${formatBRL(sumTot)}</div>
+          <div class="text-[11px] text-slate-600">Limite: ${formatBRL(ed.teto)}</div>
+        </div>
+
+        <div class="p-3.5 rounded-2xl border ${contraOk ? 'bg-emerald-50 border-emerald-200' : 'bg-amber-50 border-amber-300'}">
+          <div class="text-[11px] font-bold uppercase ${contraOk ? 'text-emerald-800' : 'text-amber-800'}">
+            ${contraOk ? '✓ Contrapartida OK' : '⚠ Contrapartida Insuficiente'}
+          </div>
+          <div class="text-sm font-extrabold font-mono text-slate-900 mt-0.5">${pctContra.toFixed(1)}% (${formatBRL(sumProp)})</div>
+          <div class="text-[11px] text-slate-600">Mínimo exigido: ${ed.contrapartidaMinPct}%</div>
+        </div>
+
+        <div class="p-3.5 rounded-2xl border ${hasAcessibilidade ? 'bg-emerald-50 border-emerald-200' : 'bg-red-50 border-red-300'}">
+          <div class="text-[11px] font-bold uppercase ${hasAcessibilidade ? 'text-emerald-800' : 'text-red-800'}">
+            ${hasAcessibilidade ? '✓ Acessibilidade Prevista' : '✕ Rubrica Ausente'}
+          </div>
+          <div class="text-xs font-bold text-slate-900 mt-1">Libras, Audiodescrição & Física</div>
+          <div class="text-[11px] text-slate-600">Obrigatória (Art. 7º LC 240/24)</div>
+        </div>
+
+        <div class="p-3.5 rounded-2xl border bg-amber-50 border-amber-200">
+          <div class="text-[11px] font-bold uppercase text-amber-900">
+            <i class="fa-solid fa-scale-balanced mr-1"></i> Regra CGM Item 13.1
+          </div>
+          <div class="text-sm font-extrabold text-slate-900 mt-0.5">${itensCotacao} rubrica(s) ≥ R$ 500</div>
+          <div class="text-[11px] text-amber-900">Exigem 3 cotações de mercado</div>
+        </div>
+      `;
+
+      renderBudgetTable();
+      renderAnexosPanel();
+      renderZipTreePreview();
+    }
+
+    function handleProjectInput() {
+      appState.project = {
+        titulo: document.getElementById('proj-titulo').value,
+        periodo: document.getElementById('proj-periodo').value,
+        local: document.getElementById('proj-local').value,
+        processo: document.getElementById('proj-processo').value,
+        publico: document.getElementById('proj-publico').value,
+        justificativa: document.getElementById('proj-justificativa').value,
+        metas: document.getElementById('proj-metas').value,
+        acessibilidade: document.getElementById('proj-acessibilidade').value
+      };
+      saveState();
+      renderAnexosPanel();
+      renderZipTreePreview();
+    }
+
+    // Tabela Orçamentária
+    function renderBudgetTable() {
+      const ed = EDITAIS_CATALOG.find(e => e.id === appState.selectedEditalId) || EDITAIS_CATALOG[0];
+      const tbody = document.getElementById('budget-tbody');
+      const tfoot = document.getElementById('budget-tfoot');
+
+      let sumSol = 0;
+      let sumProp = 0;
+
+      tbody.innerHTML = appState.budget.map((row, idx) => {
+        const sol = Number(row.solicitado || 0);
+        const prop = Number(row.proprio || 0);
+        const tot = sol + prop;
+        sumSol += sol;
+        sumProp += prop;
+        const precisaCotacao = tot >= 500 && !row.tipoExcecao;
+
+        return `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="p-2.5">
+              <input type="text" value="${row.categoria}" onchange="updateBudgetCell(${idx}, 'categoria', this.value)"
+                class="w-full px-2 py-1 text-xs font-bold text-civic-900 bg-transparent border border-transparent hover:border-slate-300 focus:border-civic-700 focus:bg-white rounded-lg focus:outline-none" />
+            </td>
+            <td class="p-2.5">
+              <input type="text" value="${row.item}" onchange="updateBudgetCell(${idx}, 'item', this.value)"
+                class="w-full px-2 py-1 text-xs text-slate-800 bg-transparent border border-transparent hover:border-slate-300 focus:border-civic-700 focus:bg-white rounded-lg focus:outline-none" />
+            </td>
+            <td class="p-2.5 text-right">
+              <input type="number" step="100" value="${sol}" onchange="updateBudgetCell(${idx}, 'solicitado', this.value)"
+                class="w-28 text-right px-2 py-1 text-xs font-mono font-semibold text-slate-900 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-civic-800" />
+            </td>
+            <td class="p-2.5 text-right">
+              <input type="number" step="100" value="${prop}" onchange="updateBudgetCell(${idx}, 'proprio', this.value)"
+                class="w-28 text-right px-2 py-1 text-xs font-mono font-semibold text-slate-900 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-civic-800" />
+            </td>
+            <td class="p-2.5 text-right font-mono font-bold text-xs text-civic-950">${formatBRL(tot)}</td>
+            <td class="p-2.5 text-center">
+              ${row.tipoExcecao
+                ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800" title="Item 13.2 Manual CGM: direção, ator, figurante, captação e elaboração">Dispensado (Artístico/13.2)</span>'
+                : precisaCotacao
+                  ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800" title="Item 13.1 Manual CGM: mínimo 3 cotações">⚠ 3 Cotações Obrig.</span>'
+                  : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">Dispensado (< R$500)</span>'}
+            </td>
+            <td class="p-2.5 text-center">
+              <button onclick="removeBudgetItem(${idx})" class="text-red-500 hover:text-red-700 px-2 py-1 rounded hover:bg-red-50 font-bold">✕</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      const sumGlobal = sumSol + sumProp;
+      const dentroTeto = sumGlobal <= ed.teto;
+      const pctContra = sumSol > 0 ? ((sumProp / sumSol) * 100).toFixed(1) : '0.0';
+
+      tfoot.innerHTML = `
+        <tr>
+          <td colspan="2" class="p-3 text-xs">
+            TOTAIS CONSOLIDADOS
+            <span class="ml-2 px-2.5 py-0.5 rounded-full text-[11px] ${dentroTeto ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-700'}">
+              ${dentroTeto ? `Enquadrado no Teto (${formatBRL(ed.teto)})` : `EXCEDE O TETO DE ${formatBRL(ed.teto)}!`}
+            </span>
+          </td>
+          <td class="p-3 text-right font-mono text-xs text-civic-900">${formatBRL(sumSol)}</td>
+          <td class="p-3 text-right font-mono text-xs text-civic-900">${formatBRL(sumProp)}</td>
+          <td class="p-3 text-right font-mono text-xs ${dentroTeto ? 'text-emerald-700' : 'text-red-600'}">${formatBRL(sumGlobal)}</td>
+          <td colspan="2" class="p-3 text-center text-[11px] text-slate-600">Contrapartida: ${pctContra}%</td>
+        </tr>
+      `;
+    }
+
+    function updateBudgetCell(idx, field, val) {
+      if (field === 'solicitado' || field === 'proprio') {
+        appState.budget[idx][field] = parseFloat(val) || 0;
+      } else {
+        appState.budget[idx][field] = val;
+      }
+      saveState();
+      renderExporterView();
+      renderDashboard();
+    }
+
+    function addBudgetItem() {
+      appState.budget.push({
+        id: Date.now(),
+        categoria: '2. Produção / Execução',
+        item: 'Nova Rubrica de Serviço / Material',
+        solicitado: 2500,
+        proprio: 0,
+        tipoExcecao: false
+      });
+      saveState();
+      renderExporterView();
+      showToast('Nova rubrica adicionada à planilha!', 'info');
+    }
+
+    function removeBudgetItem(idx) {
+      appState.budget.splice(idx, 1);
+      saveState();
+      renderExporterView();
+    }
+
+    // =========================================================================
+    // 7. GERADOR COMPLETO DE DOCUMENTOS E ANEXOS (A a Q + SICAF + PLANILHA)
+    // =========================================================================
+    function generateAllDossierFiles() {
+      const o = appState.org;
+      const p = appState.project;
+      const ed = EDITAIS_CATALOG.find(e => e.id === appState.selectedEditalId) || EDITAIS_CATALOG[0];
+      const isPJ = o.natureza !== 'PF';
+
+      const sumSol = appState.budget.reduce((a, b) => a + Number(b.solicitado || 0), 0);
+      const sumProp = appState.budget.reduce((a, b) => a + Number(b.proprio || 0), 0);
+      const sumTot = sumSol + sumProp;
+      const pctContra = sumSol > 0 ? ((sumProp / sumSol) * 100).toFixed(1) : '0.0';
+
+      const budgetMarkdownRows = appState.budget.map(b => {
+        const tot = Number(b.solicitado) + Number(b.proprio);
+        const cot = b.tipoExcecao ? 'Dispensado (Item 13.2)' : (tot >= 500 ? 'SIM (3 Orçamentos)' : 'Não (< R$ 500)');
+        return `| ${b.categoria} | ${b.item} | ${formatBRL(b.solicitado)} | ${formatBRL(b.proprio)} | ${formatBRL(tot)} | ${cot} |`;
+      }).join('\n');
+
+      const budgetCsvContent = '\uFEFF' + [
+        ['Categoria', 'Item de Despesa (NF-e)', 'Valor Solicitado (R$)', 'Recursos Proprios (R$)', 'Valor Total (R$)', 'Exige 3 Cotacoes (Manual CGM 13.1)'].join(';'),
+        ...appState.budget.map(b => {
+          const tot = Number(b.solicitado) + Number(b.proprio);
+          const cot = b.tipoExcecao ? 'DISPENSADO_13_2' : (tot >= 500 ? 'SIM_3_COTACOES' : 'NAO');
+          return [`"${b.categoria}"`, `"${b.item}"`, b.solicitado.toFixed(2), b.proprio.toFixed(2), tot.toFixed(2), cot].join(';');
+        }),
+        ['"TOTAL GERAL"', '"ORCAMENTO CONSOLIDADO"', sumSol.toFixed(2), sumProp.toFixed(2), sumTot.toFixed(2), `"Contrapartida ${pctContra}%"`].join(';')
+      ].join('\n');
+
+      const sicafSummaryMd = `# FICHA CADASTRAL INSTITUCIONAL (PADRÃO SICAF / MROSC / DIRECTA)
+**Gerado pelo CivicSICAF & EditaisPro em:** ${new Date().toLocaleDateString('pt-BR')}
+
+## I. CREDENCIAMENTO E IDENTIFICAÇÃO
+- **Razão Social:** ${o.razao}
+- **Nome Fantasia:** ${o.fantasia}
+- **CNPJ / CPF:** ${o.cnpj}
+- **Data de Fundação:** ${formatDateBR(o.fundacao)} (${calculateOrgYears(o.fundacao)} anos de existência)
+- **Natureza Jurídica:** ${o.natureza}
+- **CNAE:** ${o.cnae}
+- **Inscrição Municipal (SEMUT):** ${o.cim}
+- **Endereço / Domicílio Fiscal:** ${o.endereco} — **${o.municipio}**
+- **Mapa Cultural:** ${o.mapaCultural} | **Transferegov/SALIC:** ${o.transferegov}
+- **Conta Bancária Exclusiva:** ${o.banco}
+
+## II. REPRESENTANTE LEGAL E MANDATO
+- **Nome:** ${o.repNome} | **Cargo:** ${o.repCargo}
+- **CPF:** ${o.repCpf} | **RG:** ${o.repRg}
+- **Vigência do Mandato (Ata):** ${formatDateBR(o.repMandatoInicio)} a ${formatDateBR(o.repMandatoFim)}
+- **Contatos:** ${o.repTelefone} | ${o.repEmail}
+
+## III. INVENTÁRIO DE DOCUMENTAÇÃO JURÍDICA E REGULARIDADE FISCAL (CNDs)
+${[...appState.docsJuridica, ...appState.docsFiscal].map(d => `- [${d.status === 'Válido' ? 'x' : ' '}] **${d.nome}** — Status: **${d.status}** | Validade: ${formatDateBR(d.validade)} | Cód: \`${d.codigo || 'N/A'}\` | Arquivo: \`${d.fileName || 'Pendente'}\``).join('\n')}`;
+
+      return {
+        '01_Formulario_Inscricao_e_Plano_Trabalho.md': {
+          folder: '02_Projeto_e_Orcamento_Enquadrado',
+          shortLabel: '01. Formulário Inscrição & Plano',
+          title: 'Formulário de Inscrição e Plano de Trabalho Enquadrado',
+          content: `# FORMULÁRIO DE INSCRIÇÃO E PLANO DE TRABALHO TÉCNICO
+**Edital / Instrumento:** ${ed.titulo}
+**Base Normativa:** ${ed.normativa}
+**Órgão / Plataforma:** ${ed.orgao} • ${ed.plataforma}
+
+---
+
+## 1. IDENTIFICAÇÃO DO EMPREENDEDOR / PROPONENTE (CADASTRO SICAF)
+- **Razão Social / Nome:** ${o.razao}
+- **CNPJ / CPF:** ${o.cnpj} (Fundação: ${formatDateBR(o.fundacao)})
+- **Inscrição Municipal (SEMUT):** ${o.cim}
+- **Endereço / Domicílio Fiscal:** ${o.endereco} — ${o.municipio}
+- **Representante Legal:** ${o.repNome} (CPF: ${o.repCpf} | RG: ${o.repRg})
+- **Mandato da Diretoria:** Vigente até ${formatDateBR(o.repMandatoFim)}
+- **Contatos:** ${o.repTelefone} | ${o.repEmail}
+
+## 2. IDENTIFICAÇÃO DO PROJETO
+- **Título do Projeto:** ${p.titulo}
+- **Período de Execução:** ${p.periodo}
+- **Local de Realização:** ${p.local}
+- **Público Estimado & Reversão:** ${p.publico}
+- **Valor Incentivado / Solicitado:** ${formatBRL(sumSol)}
+- **Contrapartida / Recursos Próprios:** ${formatBRL(sumProp)} (${pctContra}%)
+- **Orçamento Global Enquadrado:** ${formatBRL(sumTot)} *(Teto Legal: ${formatBRL(ed.teto)})*
+
+## 3. OBJETO E JUSTIFICATIVA TÉCNICA
+${p.justificativa}
+
+## 4. OBJETIVOS ESPECÍFICOS E METAS QUANTIFICÁVEIS
+${p.metas}
+
+## 5. PLANO DE ACESSIBILIDADE INTEGRAL (ART. 7º DA LC Nº 240/2024)
+${p.acessibilidade}
+
+## 6. PORTFÓLIO E CAPACIDADE TÉCNICA DO PROPONENTE
+${o.portfolio}`
+        },
+
+        '02_Planilha_Fisico_Financeira_Detalhada.md': {
+          folder: '02_Projeto_e_Orcamento_Enquadrado',
+          shortLabel: '02. Planilha Orçamentária',
+          title: 'Planilha Físico-Financeira Detalhada e Regras CGM',
+          csvContent: budgetCsvContent,
+          content: `# PLANILHA FÍSICO-FINANCEIRA ENQUADRADA
+**Projeto:** ${p.titulo}
+**Proponente:** ${o.razao} (${o.cnpj})
+**Teto Legal do Edital:** ${formatBRL(ed.teto)} | **Orçamento Global:** ${formatBRL(sumTot)}
+
+| Categoria / Etapa | Item de Despesa (Discriminação NF-e) | Solicitado (R$) | Recursos Próprios (R$) | Total (R$) | Pesquisa Mercado (3 Cotações) |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+${budgetMarkdownRows}
+| **TOTAIS GERAIS** | **ORÇAMENTO CONSOLIDADO** | **${formatBRL(sumSol)}** | **${formatBRL(sumProp)}** | **${formatBRL(sumTot)}** | **Contrapartida: ${pctContra}%** |
+
+> **Nota de Conformidade (Manual CGM Item 13.1 e 13.2):** Para compras e serviços com valor igual ou superior a R$ 500,00, é obrigatória a apresentação de no mínimo 03 (três) orçamentos/cotações de mercado na prestação de contas, dispensada apenas para direção do projeto, ator, figurante, captação e elaboração.`
+        },
+
+        '03_Termo_de_Compromisso_PJ_ou_PF.md': {
+          folder: '03_Anexos_Submissao_e_Patrocinio',
+          shortLabel: '03. Termo de Compromisso',
+          title: `Termo de Compromisso Oficial (${isPJ ? 'Pessoa Jurídica' : 'Pessoa Física'})`,
+          content: `# TERMO DE COMPROMISSO – ${isPJ ? 'PESSOA JURÍDICA' : 'PESSOA FÍSICA'}
+**PROGRAMA MUNICIPAL DE INCENTIVO À CULTURA DJALMA MARANHÃO**
+*(Lei Complementar nº 240/2024 • Decreto nº 13.136/2024 • Resolução CNPDM nº 05/2026)*
+
+Pelo presente instrumento, **${o.razao}**, inscrito(a) no ${isPJ ? 'CNPJ' : 'CPF'} sob o nº **${o.cnpj}**, com sede/domicílio em **${o.endereco} — ${o.municipio}**, ${isPJ ? `neste ato representado(a) por **${o.repNome}**, ${o.repCargo}, portador(a) do RG nº **${o.repRg}** e CPF nº **${o.repCpf}**, conforme Ata vigente até **${formatDateBR(o.repMandatoFim)}**,` : ''} doravante denominado(a) **EMPREENDEDOR(A) CULTURAL**, proponente do projeto **"${p.titulo}"**, assume perante a **Prefeitura Municipal do Natal / SECULT / FUNCARTE** os seguintes compromissos:
+
+1. **EXECUÇÃO INTEGRAL:** Realizar o projeto aprovado durante **${p.periodo}** em **${p.local}**, observando o Orçamento Físico-Financeiro aprovado de **${formatBRL(sumTot)}**.
+2. **CONTA BANCÁRIA EXCLUSIVA:** Movimentar os recursos exclusivamente na conta específica (**${o.banco}**), realizando aplicação financeira a partir do 31º dia do depósito e recolhendo rendimentos ou saldos remanescentes ao Fundo de Incentivo à Cultura (FIC).
+3. **CONTRAPARTIDA E REVERSÃO DE 10%:** Comprovar a contrapartida de **${formatBRL(sumProp)}** e reverter 10% (dez por cento) do produto cultural resultante à SECULT/FUNCARTE.
+4. **ACESSIBILIDADE E MÃO DE OBRA LOCAL:** Executar o projeto em formato acessível às pessoas com deficiência e priorizar artistas e técnicos domiciliados em Natal/RN.
+5. **LOGOMARCAS OFICIAIS:** Inserir obrigatoriamente as logomarcas da Prefeitura Municipal do Natal e do Programa Djalma Maranhão em todas as peças de divulgação, sob pena de devolução integral do incentivo (Item 2.3.2 do Manual CGM).
+6. **PRESTAÇÃO DE CONTAS:** Entregar a Prestação de Contas em até **60 (sessenta) dias corridos** após o encerramento da execução, contendo os Anexos A a Q do Manual CGM.
+
+Natal/RN, _____ de _______________________ de 2026.
+
+___________________________________________________________
+**${o.repNome}**
+${o.repCargo} • ${o.razao}
+CNPJ/CPF: ${o.cnpj}`
+        },
+
+        '04_Declaracao_Nao_Impedimento_Art10_LC240.md': {
+          folder: '03_Anexos_Submissao_e_Patrocinio',
+          shortLabel: '04. Declaração Não Impedimento',
+          title: 'Declaração de Não Impedimento (Art. 10 LC nº 240/2024 & MROSC)',
+          content: `# DECLARAÇÃO DE NÃO IMPEDIMENTO E REGULARIDADE ÉTICA
+*(Art. 10 da Lei Complementar nº 240/2024 e Art. 39 da Lei nº 13.019/2014)*
+
+À Comissão Normativa e Comissão de Análise Técnica (CAT)
+**${ed.orgao}**
+
+Eu, **${o.repNome}**, CPF nº **${o.repCpf}**, na qualidade de **${o.repCargo}** da organização **${o.razao}**, CNPJ nº **${o.cnpj}**, sediada em **${o.endereco} — ${o.municipio}**, DECLARO, sob as penas da lei, para fins de habilitação do projeto **"${p.titulo}"**, que a instituição proponente e seus dirigentes:
+
+1. **NÃO** integram a Comissão Normativa nem a Comissão de Análise Técnica (CAT) do Programa Djalma Maranhão, nem possuem cônjuges, parentes consanguíneos/afins ou sócios nestes colegiados;
+2. **NÃO** pertencem ao quadro funcional de servidores públicos da SECULT/FUNCARTE;
+3. **NÃO** integram a administração pública direta ou indireta federal, estadual ou municipal;
+4. **NÃO** possuem Termo de Parceria ou Contrato de Gestão vigente com a Administração Pública Municipal (no caso de OSCIP/OS);
+5. **NÃO** possuem vínculo societário, administrativo ou de parentesco até 3º grau com a empresa incentivadora (doadora ou patrocinadora);
+6. **NÃO** utilizam nome de patrocinador no título do projeto nem veiculam conteúdo sectário, discriminatório ou político-partidário.
+
+Natal/RN, _____ de _______________________ de 2026.
+
+___________________________________________________________
+**${o.repNome}**
+CPF: ${o.repCpf} • ${o.razao}`
+        },
+
+        '05_Cartas_de_Anuencia_e_Parcerias.md': {
+          folder: '03_Anexos_Submissao_e_Patrocinio',
+          shortLabel: '05. Cartas de Anuência',
+          title: 'Modelos de Cartas de Anuência (Espaços e Equipe Técnica)',
+          content: `# MODELO 01 – CARTA DE ANUÊNCIA DE ESPAÇO / INSTITUIÇÃO PARCEIRA
+
+À Comissão de Análise Técnica (CAT) • **${ed.orgao}**
+
+Eu, **[NOME DO DIRETOR(A) DA ESCOLA / GESTOR DO ESPAÇO]**, CPF nº **[000.000.000-00]**, na qualidade de **[Cargo/Função]** da instituição **[Nome da Escola / Centro Cultural em Natal/RN]**, declaro concordar plenamente com a realização das atividades do projeto **"${p.titulo}"**, proposto por **${o.razao}** (CNPJ: **${o.cnpj}**), durante o período de **${p.periodo}**, comprometendo-me a disponibilizar o espaço físico em condições adequadas de acesso.
+
+Natal/RN, _____ de _______________________ de 2026.
+Assinatura e Carimbo: _________________________________________________
+
+---
+
+# MODELO 02 – CARTA DE ANUÊNCIA DE ARTISTA / OFICINEIRO / TÉCNICO LOCAL
+
+Eu, **[NOME COMPLETO DO ARTISTA / TÉCNICO]**, CPF nº **[000.000.000-00]**, residente e domiciliado(a) em **Natal/RN**, declaro estar ciente e de acordo com a minha participação na função de **[Função Artística / Técnica]** no projeto **"${p.titulo}"**, proposto por **${o.razao}** (CNPJ: **${o.cnpj}**), caso o mesmo venha a ser aprovado e incentivado.
+
+Natal/RN, _____ de _______________________ de 2026.
+Assinatura: ___________________________________________________________`
+        },
+
+        '06_Ficha_Cadastral_Patrocinio_ISS.md': {
+          folder: '03_Anexos_Submissao_e_Patrocinio',
+          shortLabel: '06. Ficha Patrocínio ISS',
+          title: 'Ficha Cadastral de Patrocínio / Doação ISS (Pós-CIF)',
+          content: `# FICHA CADASTRAL DE PATROCÍNIO / DOAÇÃO (RENÚNCIA FISCAL ISS)
+**PROGRAMA DJALMA MARANHÃO • PREFEITURA MUNICIPAL DO NATAL**
+*(Protocolar no Portal Directa sob o assunto: RENÚNCIA FISCAL - Processo de Patrocínio ISS)*
+
+## 1. DADOS DO PROJETO CULTURAL (CIF EMITIDO)
+- **Título do Projeto:** ${p.titulo}
+- **Processo / CIF nº:** ${p.processo}
+- **Empreendedor Cultural:** ${o.razao}
+- **CNPJ / CPF:** ${o.cnpj} | **Inscrição Municipal (SEMUT):** ${o.cim}
+- **Conta Bancária Exclusiva do Projeto:** ${o.banco}
+- **Valor Total Incentivado:** ${formatBRL(sumSol)} | **Contrapartida:** ${formatBRL(sumProp)}
+
+## 2. DADOS DO INCENTIVADOR (CONTRIBUINTE DO ISS EM NATAL/RN)
+- **Razão Social da Empresa Incentivadora:** [RAZÃO SOCIAL DO PATROCINADOR]
+- **CNPJ:** [00.000.000/0001-00] | **Inscrição Municipal (CIM):** [Nº CIM]
+- **Endereço Completo:** [ENDEREÇO EM NATAL/RN]
+- **Representante Legal:** [NOME DO REPRESENTANTE DO INCENTIVADOR] | **CPF:** [000.000.000-00]
+- **Modalidade:** ( X ) Patrocínio   (   ) Doação
+- **Valor do Aporte Incentivado (ISS):** R$ [VALOR DO PATROCÍNIO]
+
+Natal/RN, _____ de _______________________ de 2027.
+
+____________________________________          ____________________________________
+**${o.repNome}** (${o.fantasia})             **Representante Empresa Incentivadora**`
+        },
+
+        '07_Manual_CGM_Anexos_Prestacao_Contas_A_a_Q.md': {
+          folder: '04_Prestacao_de_Contas_Anexos_A_a_Q',
+          shortLabel: '07. Anexos Prest. Contas (A-Q)',
+          title: 'Caderno Completo de Anexos da Prestação de Contas (Manual CGM - Anexos A a Q)',
+          content: `# CADERNO DE PRESTAÇÃO DE CONTAS (ANEXOS A a Q)
+**Controladoria-Geral do Município (CGM) • Programa Djalma Maranhão**
+**Prazo de Entrega:** Até 60 dias corridos após o término da execução (${p.periodo})
+
+---
+
+## ANEXO A – OFÍCIO ENCAMINHANDO A PRESTAÇÃO DE CONTAS (2 VIAS)
+**Ofício nº _____/2027** • Natal/RN, _____ de _______________________ de 2027.
+**À Secretaria Executiva do Programa Djalma Maranhão – FUNCARTE / SECULT**
+**Assunto:** Prestação de Contas (   ) Parcial   ( X ) Final / Total – Projeto nº ${p.processo}
+
+O(A) Empreendedor(a)/Proponente **${o.razao}**, inscrito(a) no CNPJ/CPF sob o nº **${o.cnpj}**, por meio de seu representante legal **${o.repNome}**, encaminha a Prestação de Contas **FINAL / TOTAL** do projeto **"${p.titulo}"**, demonstrando a aplicação dos recursos incentivados de **${formatBRL(sumSol)}** e contrapartida de **${formatBRL(sumProp)}**, acompanhada dos Anexos B a Q, extratos bancários (conta corrente e aplicação), notas fiscais atestadas, 3 cotações (>= R$ 500,00), certidões fiscais e mídia digital.
+
+Assinatura: _____________________________________ (${o.repNome} • CNPJ: ${o.cnpj})
+
+---
+
+## ANEXO B – PROTOCOLO DE ENTREGA DE PRESTAÇÃO DE CONTAS
+- **Modalidade:** (   ) PARCIAL   ( X ) FINAL   ( X ) TOTAL
+- **Projeto / Processo nº:** ${p.titulo} (${p.processo})
+- **Empreendedor:** ${o.razao} | **Telefone:** ${o.repTelefone}
+- **Endereço:** ${o.endereco} — ${o.municipio}
+- **Recebido em:** ____/____/2027 por: ___________________________________ (Secretaria Executiva PDM)
+
+---
+
+## ANEXO C & F – DADOS DO PROJETO BENEFICIADO E EXECUÇÃO DO OBJETO
+- **Nome do Projeto:** ${p.titulo} | **Processo:** ${p.processo}
+- **Empreendedor:** ${o.razao} | **CNPJ:** ${o.cnpj}
+- **Declarante / Cargo:** ${o.repNome} (CPF: ${o.repCpf} • ${o.repCargo})
+- **Objetivos e Metas Alcançadas:**
+${p.metas}
+
+---
+
+## ANEXO D & E – DADOS DO INCENTIVADOR E RECIBO DE PARTICIPAÇÃO
+- **Conta Corrente Específica:** ${o.banco}
+- **Incentivador:** [Razão Social / CNPJ do Patrocinador ISS]
+- **Data do Depósito:** ____/____/2027 | **Investimento:** ${formatBRL(sumSol)} | **Contrapartida:** ${formatBRL(sumProp)}
+
+---
+
+## ANEXO G & H – FLUXO FINANCEIRO E RELAÇÃO DE PAGAMENTOS
+| Item | Credor / Fornecedor | CNPJ / CPF | Doc. Fiscal (NF-e / RPA) | Data Pagto | Transferência / TED / PIX | Valor (R$) |
+| :-: | :--- | :--- | :--- | :---: | :---: | :---: |
+| 01 | [Nome do Fornecedor] | [00.000.000/0001-00] | [NF-e nº 000] | ____/____/27 | [Comprovante Anexo L] | R$ 0,00 |
+
+---
+
+## ANEXO I – OFÍCIO DE READEQUAÇÃO ORÇAMENTÁRIA (MÍN. 10 DIAS DE ANTECEDÊNCIA)
+**À Comissão Normativa do Programa Djalma Maranhão**
+O(A) Empreendedor(a) **${o.razao}** (CNPJ: ${o.cnpj}) solicita autorização prévia para remanejamento entre rubricas do projeto **${p.processo}**, mantendo o valor global de **${formatBRL(sumTot)}**, ciente de que nenhuma despesa alterada será executada antes do Parecer Favorável.
+
+---
+
+## ANEXO K – CARIMBOS DE ATESTO (NOTAS FISCAIS) E VERACIDADE (CERTIDÕES)
+> **CARIMBO DE ATESTO FISCAL:** Certifico que o material/serviço constante neste documento fiscal foi entregue/prestado para o Projeto "${p.titulo}" (${p.processo}). Data: ____/____/2027. Responsável: ${o.repNome} (CPF: ${o.repCpf}).
+> **CARIMBO DE VERACIDADE (CNDs):** Confere com o original emitido eletronicamente. Data: ____/____/2027. Assinatura: _________________________.
+
+---
+
+## ANEXO M, N & O – MODELOS DE RECIBOS (PF, PJ E RPA AUTÔNOMO)
+- **Pagador:** ${o.razao} (CNPJ: ${o.cnpj}) | **Projeto:** ${p.titulo}
+- **Beneficiário / Prestador:** [Nome Completo] | **CPF/CNPJ:** [000.000.000-00] | **PIS/NIT:** [000.00000.00-0]
+- **Valor Bruto:** R$ [0.000,00] | **INSS Retido (11%):** R$ [000,00] | **ISS/IRRF:** R$ [000,00] | **Valor Líquido:** R$ [0.000,00]
+*(Anexar guia GPS/DARF recolhida inclusive cota patronal de 20% INSS quando aplicável - Item 15 Manual CGM)*.
+
+---
+
+## ANEXO P – LISTA DE BENEFICIÁRIOS / PARTICIPANTES
+**Projeto:** ${p.titulo} (${p.processo}) | **Atividade:** [Oficina / Espetáculo] | **Data:** ____/____/2027
+| Nº | Nome Completo do Participante | RG ou CPF | E-mail / Telefone | Assinatura |
+| :-: | :--- | :--- | :--- | :--- |
+| 01 | | | | |
+| 02 | | | | |
+| 03 | | | | |`
+        },
+
+        '08_Roteiro_Protocolo_Portal_Directa_ou_Transferegov.md': {
+          folder: '01_Edital_e_Base_Legal',
+          shortLabel: '08. Roteiro Protocolo Directa',
+          title: 'Roteiro Operacional de Protocolo Eletrônico (Portal Directa / Transferegov)',
+          content: `# ROTEIRO OPERACIONAL DE PROTOCOLO ELETRÔNICO
+**Edital Selecionado:** ${ed.titulo}
+**Plataforma:** ${ed.plataforma}
+**Prazo Fatal:** ${ed.prazo}
+
+---
+
+## ETAPA 1: PROTOCOLO DE INSCRIÇÃO DO PROJETO (PORTAL DIRECTA - NATAL/RN)
+1. Acesse **[directa.natal.rn.gov.br](https://directa.natal.rn.gov.br)** com o login (**${o.cnpj}**) e senha institucional.
+2. No menu superior, navegue até: **Processo > Operação Eletrônica > Abrir Processo**.
+3. Na pergunta *"O processo é para outra pessoa?"*:
+   - Marque **NÃO** se estiver logado diretamente com o CNPJ da organização (**${o.razao}**);
+   - Marque **SIM** (e selecione **PROCURADOR**) se estiver enviando via CPF do representante legal (**${o.repCpf}**).
+4. Selecione o Órgão: **SECULT - Secretaria Municipal de Cultura**.
+5. Selecione o Assunto referente à **Inscrição de Projeto Cultural – Programa Djalma Maranhão 2026**.
+6. Anexe em PDF:
+   - \`01_Formulario_Inscricao_e_Plano_Trabalho.md\` (convertido em PDF)
+   - \`02_Planilha_Fisico_Financeira_Detalhada\` (PDF/XLSX)
+   - \`03_Termo_de_Compromisso\` assinado (GOV.BR / ICP-Brasil)
+   - \`04_Declaracao_Nao_Impedimento_Art10_LC240\` assinada
+   - Documentos SICAF (Cartão CNPJ, Estatuto, Ata vigente, RG/CPF, CND SEMUT e Portfólio/Mapa Cultural)
+   - Cartas de Anuência e 3 Cotações de Mercado (itens >= R$ 500,00)
+7. Clique em **Finalizar a Abertura** e salve o **Comprovante de Abertura de Processo Eletrônico (PAE)**.
+
+---
+
+## ETAPA 2: PROTOCOLO DE PATROCÍNIO ISS (APÓS EMISSÃO DO CIF)
+1. Com o **Certificado de Incentivo Fiscal (CIF)** aprovado e a empresa patrocinadora definida, abra um segundo processo no Portal Directa:
+2. **Órgão:** SECULT - Secretaria Municipal de Cultura
+3. **Assunto:** \`RENÚNCIA FISCAL - Processo de Patrocínio ISS\`
+4. Anexe a \`06_Ficha_Cadastral_Patrocinio_ISS\` assinada por ambas as partes, o CIF e os documentos jurídicos/fiscais do incentivador e do empreendedor.
+
+---
+
+## CONTATOS INSTITUCIONAIS DE SUPORTE
+- **Secretaria Executiva Programa Djalma Maranhão (SECULT/FUNCARTE):** leidjalmamaranhao@natal.rn.gov.br
+- **Cadastro Institucional Gerado:** ${sicafSummaryMd.split('\n')[0]}`
+        }
+      };
+    }
+
+    function renderAnexosPanel() {
+      const files = generateAllDossierFiles();
+      const pillsContainer = document.getElementById('anexos-selector-pills');
+
+      pillsContainer.innerHTML = Object.entries(files).map(([key, obj]) => {
+        const active = key === appState.activeAnexoKey;
+        return `
+          <button onclick="selectAnexoDoc('${key}')"
+            class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${
+              active
+                ? 'bg-civic-800 text-white shadow-xs'
+                : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+            }">
+            ${obj.shortLabel}
+          </button>
+        `;
+      }).join('');
+
+      const activeDoc = files[appState.activeAnexoKey] || Object.values(files)[0];
+      document.getElementById('anexo-doc-filename').textContent = `${activeDoc.folder}/${appState.activeAnexoKey}`;
+      document.getElementById('anexo-doc-title').textContent = activeDoc.title;
+      document.getElementById('anexo-doc-editor').value = activeDoc.content;
+    }
+
+    function selectAnexoDoc(key) {
+      appState.activeAnexoKey = key;
+      saveState();
+      renderAnexosPanel();
+    }
+
+    function copyCurrentAnexo() {
+      const ta = document.getElementById('anexo-doc-editor');
+      ta.select();
+      document.execCommand('copy');
+      showToast('Documento copiado para a área de transferência!', 'success');
+    }
+
+    function downloadCurrentAnexoMd() {
+      const content = document.getElementById('anexo-doc-editor').value;
+      downloadBlobFile(appState.activeAnexoKey, content, 'text/markdown;charset=utf-8');
+      showToast(`Arquivo "${appState.activeAnexoKey}" baixado!`, 'success');
+    }
+
+    function downloadBudgetCsvFile() {
+      const files = generateAllDossierFiles();
+      const csv = files['02_Planilha_Fisico_Financeira_Detalhada.md'].csvContent;
+      downloadBlobFile('02_Planilha_Fisico_Financeira_Detalhada.csv', csv, 'text/csv;charset=utf-8;');
+      showToast('Planilha Orçamentária (.CSV) baixada para Excel/Sheets!', 'success');
+    }
+
+    function downloadBlobFile(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // Visualização da Árvore do Pacote .ZIP
+    function renderZipTreePreview() {
+      const files = generateAllDossierFiles();
+      const allSicafDocs = [...appState.docsJuridica, ...appState.docsFiscal];
+
+      const folders = [
+        {
+          name: '00_Cadastro_SICAF_Organizacao/',
+          icon: 'fa-building-columns text-civic-700',
+          items: [
+            '00_Ficha_Cadastral_SICAF_Completa.md',
+            ...allSicafDocs.map(d => d.fileName ? `${d.fileName} (${d.status})` : `[Pendente] ${d.nome.slice(0, 34)}...`)
+          ]
+        },
+        {
+          name: '01_Edital_e_Base_Legal/',
+          icon: 'fa-scale-balanced text-indigo-600',
+          items: [
+            '01_Relatorio_Match_Elegibilidade.md',
+            '08_Roteiro_Protocolo_Portal_Directa_ou_Transferegov.md'
+          ]
+        },
+        {
+          name: '02_Projeto_e_Orcamento_Enquadrado/',
+          icon: 'fa-file-invoice-dollar text-emerald-600',
+          items: [
+            '01_Formulario_Inscricao_e_Plano_Trabalho.md',
+            '02_Planilha_Fisico_Financeira_Detalhada.md',
+            '02_Planilha_Fisico_Financeira_Detalhada.csv'
+          ]
+        },
+        {
+          name: '03_Anexos_Submissao_e_Patrocinio/',
+          icon: 'fa-file-signature text-amber-600',
+          items: [
+            '03_Termo_de_Compromisso_PJ_ou_PF.md',
+            '04_Declaracao_Nao_Impedimento_Art10_LC240.md',
+            '05_Cartas_de_Anuencia_e_Parcerias.md',
+            '06_Ficha_Cadastral_Patrocinio_ISS.md'
+          ]
+        },
+        {
+          name: '04_Prestacao_de_Contas_Anexos_A_a_Q/',
+          icon: 'fa-folder-check text-emerald-700',
+          items: [
+            '07_Manual_CGM_Anexos_Prestacao_Contas_A_a_Q.md'
+          ]
+        }
+      ];
+
+      document.getElementById('zip-tree-preview').innerHTML = folders.map(f => `
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center gap-2 text-xs font-mono font-extrabold text-slate-900 border-b border-slate-200 pb-2">
+            <i class="fa-solid ${f.icon}"></i>
+            <span class="truncate">${f.name}</span>
+          </div>
+          <ul class="space-y-1.5 text-[11px] font-mono text-slate-700">
+            ${f.items.map(it => `<li class="flex items-start gap-1.5"><span class="text-slate-400">├─</span><span class="break-all">${it}</span></li>`).join('')}
+          </ul>
+        </div>
+      `).join('');
+    }
+
+    // Exportação Real em .ZIP usando JSZip
+    async function exportCompleteDossierZip() {
+      const ed = EDITAIS_CATALOG.find(e => e.id === appState.selectedEditalId) || EDITAIS_CATALOG[0];
+      const files = generateAllDossierFiles();
+      const matchResult = computeEditalMatch(ed);
+      const sicafStats = computeSicafStats();
+      const safeTitle = appState.project.titulo.replace(/[^a-zA-Z0-9]/g, '_').slice(0, 26);
+      const rootName = `Dossie_${ed.id.toUpperCase()}_${safeTitle}`;
+
+      if (typeof JSZip === 'undefined') {
+        showToast('Biblioteca JSZip indisponível; baixando formulário principal em .MD.', 'warning');
+        downloadBlobFile(`${rootName}_Plano_Trabalho.md`, files['01_Formulario_Inscricao_e_Plano_Trabalho.md'].content, 'text/markdown;charset=utf-8');
+        return;
+      }
+
+      try {
+        const zip = new JSZip();
+        const root = zip.folder(rootName);
+
+        // README Índice
+        root.file('00_LEIA_ME_INDICE_DOSSIE.txt',
+          `DOSSIÊ COMPLETO DE HABILITAÇÃO, SUBMISSÃO E PRESTAÇÃO DE CONTAS\n` +
+          `Gerado por: CivicSICAF & EditaisPro\n` +
+          `Edital: ${ed.titulo}\n` +
+          `Score de Match: ${matchResult.score}% | Prontidão SICAF: ${sicafStats.pct}%\n` +
+          `Proponente: ${appState.org.razao} (${appState.org.cnpj})\n` +
+          `Projeto: ${appState.project.titulo}\n`
+        );
+
+        // Pasta 00: Cadastro SICAF + Arquivos PDF reais anexados pelo usuário
+        const p00 = root.folder('00_Cadastro_SICAF_Organizacao');
+        const sicafReport = `# FICHA CADASTRAL SICAF & INVENTÁRIO DOCUMENTAL\n` +
+          `- **Razão Social:** ${appState.org.razao}\n` +
+          `- **CNPJ:** ${appState.org.cnpj}\n` +
+          `- **Fundação:** ${formatDateBR(appState.org.fundacao)}\n` +
+          `- **Domicílio Fiscal:** ${appState.org.endereco} (${appState.org.municipio})\n` +
+          `- **Representante Legal:** ${appState.org.repNome} (CPF: ${appState.org.repCpf})\n` +
+          `- **Mandato Vigente até:** ${formatDateBR(appState.org.repMandatoFim)}\n\n` +
+          `## CHECKLIST DE DOCUMENTOS E CNDs:\n` +
+          [...appState.docsJuridica, ...appState.docsFiscal].map(d =>
+            `- [${d.status === 'Válido' ? 'x' : ' '}] ${d.nome} | Status: ${d.status} | Validade: ${formatDateBR(d.validade)} | Cód: ${d.codigo || '—'}`
+          ).join('\n');
+        p00.file('00_Ficha_Cadastral_SICAF_Completa.md', sicafReport);
+
+        // Adiciona os arquivos reais (File objects) anexados pelo usuário no cadastro SICAF
+        [...appState.docsJuridica, ...appState.docsFiscal].forEach(doc => {
+          if (uploadedFilesMemory[doc.id]) {
+            p00.file(uploadedFilesMemory[doc.id].name, uploadedFilesMemory[doc.id]);
+          }
+        });
+
+        // Pasta 01: Relatório de Match
+        const p01 = root.folder('01_Edital_e_Base_Legal');
+        const matchMd = `# RELATÓRIO DE MATCH E ELEGIBILIDADE (${matchResult.score}%)\n` +
+          `**Edital:** ${ed.titulo}\n**Normativa:** ${ed.normativa}\n**Prazo:** ${ed.prazo}\n\n` +
+          matchResult.checks.map(c => `- [${c.ok ? 'x' : ' '}] **${c.label}:** ${c.detail}`).join('\n');
+        p01.file('01_Relatorio_Match_Elegibilidade.md', matchMd);
+
+        // Adiciona todos os documentos gerados nas respectivas pastas
+        Object.entries(files).forEach(([filename, obj]) => {
+          const targetFolder = root.folder(obj.folder);
+          targetFolder.file(filename, obj.content);
+          if (obj.csvContent) {
+            targetFolder.file(filename.replace('.md', '.csv'), obj.csvContent);
+          }
+        });
+
+        const blob = await zip.generateAsync({ type: 'blob' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${rootName}.zip`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+
+        showToast(`Pacote "${rootName}.zip" gerado com todas as pastas, anexos e PDFs!`, 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Erro ao gerar o arquivo .ZIP. Verifique o console.', 'error');
+      }
+    }
+
+    // =========================================================================
+    // 8. INICIALIZAÇÃO GERAL
+    // =========================================================================
+    function renderAll() {
+      renderDashboard();
+      renderSicafView();
+      renderMatchView();
+      renderExporterView();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      updateAuthVisibility();
+      if (appState.isAuthenticated) {
+        navigateTo(appState.activeView || 'dashboard');
+      } else {
+        renderAll();
+      }
+    });
+  </script>
+</body>
+</html>

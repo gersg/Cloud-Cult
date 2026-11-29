@@ -1,0 +1,6 @@
+{
+  "name": "Konnekti — Editais Culturais, Match Regional e Dossiês",
+  "description": "Plataforma inteligente de busca em tempo real via APIs públicas e web scraping, cadastro institucional de entidades culturais, match por categoria e região geográfica, notificações automáticas por e-mail e exportação de dossiês.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
